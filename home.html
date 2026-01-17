@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ID HOME | ID GROUP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/global.css">
+  <link rel="stylesheet" href="picocms.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <style>
+    :root {
+      --id-red: #e41e28;
+      --text-dark: #101828;
+      --text-muted: #475467;
+      --home: #ea611a;
+      --panel: #ffffff;
+      --panel-border: rgba(15, 23, 42, 0.08);
+      --panel-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+      --section-bg: #f8fafc;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .universe-shell {
+      padding-bottom: 3rem;
+    }
+
+    .page-hero {
+      position: relative;
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1.5rem clamp(1rem, 3vw, 2rem) 2rem;
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.92)), var(--hero-image) center/cover no-repeat fixed;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18);
+    }
+
+    .page-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 25% 25%, rgba(228, 30, 40, 0.1), transparent 42%),
+        radial-gradient(circle at 80% 70%, rgba(234, 97, 26, 0.16), transparent 50%);
+      pointer-events: none;
+    }
+
+    .page-hero__content {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: clamp(1.8rem, 4vw, 3rem);
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 2.8rem);
+      letter-spacing: 0.02em;
+      color: var(--text-dark);
+      text-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 760px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      font-size: 1.08rem;
+    }
+
+    .section-block {
+      position: relative;
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+      background: radial-gradient(circle at 20% 20%, rgba(228, 30, 40, 0.06), rgba(255, 255, 255, 0)),
+        radial-gradient(circle at 85% 40%, rgba(234, 97, 26, 0.08), rgba(255, 255, 255, 0)),
+        linear-gradient(180deg, #ffffff, var(--section-bg));
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .section-block::after {
+      content: "";
+      position: absolute;
+      inset: 10% -10% auto -10%;
+      height: 220px;
+      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.06), transparent 60%);
+      pointer-events: none;
+    }
+
+    .section-frame {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: clamp(1.8rem, 2.8vw, 2.3rem);
+      letter-spacing: 0.01em;
+      color: var(--text-dark);
+    }
+
+    .section-lead {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 900px;
+    }
+
+    .section-grid {
+      display: grid;
+      gap: clamp(1.1rem, 2.4vw, 1.8rem);
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .card {
+      padding: clamp(1.3rem, 2.4vw, 1.8rem);
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--panel-shadow);
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .card h3 {
+      margin: 0;
+      color: var(--text-dark);
+      letter-spacing: 0.01em;
+      font-size: 1.18rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .about-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 260px;
+      background: url('images/ImageIDHome.jpg') center/cover no-repeat;
+      box-shadow: 0 26px 70px rgba(15, 23, 42, 0.16);
+      isolation: isolate;
+    }
+
+    .about-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(228, 30, 40, 0.12), rgba(255, 255, 255, 0.62));
+      mix-blend-mode: screen;
+      opacity: 0.7;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-card span {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 0.9rem 1.1rem;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.72));
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(234, 97, 26, 0.15);
+      color: #fff;
+      border: 1px solid rgba(234, 97, 26, 0.35);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.3rem;
+      background: linear-gradient(120deg, #e41e28, #ea611a);
+      color: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="global-nav" role="banner">
+    <a class="nav-brand" href="index.html">
+      <img src="logos/ID GROUP.png" alt="ID GROUP">
+      <span>ID GROUP</span>
+      <span class="brand-tooltip" aria-hidden="true">
+        <img src="images/batiment73.png" alt="" class="brand-tooltip__image">
+        <span>
+          <p class="brand-tooltip__heading">ID GROUP</p>
+          <p class="brand-tooltip__address">Alpespace<br>47 Rue St Exupéry, 73800 Porte-de-Savoie</p>
+        </span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#das">Nos DAS</a>
+      <a href="groupe.html">Le Groupe</a>
+      <a href="engagements.html">Engagements</a>
+      <a href="actualites.html">Actualités</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn icon-only" type="button" data-debug-toggle title="Mode debug" aria-pressed="false"
+        aria-label="Activer le mode debug">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 2 1.88 1.88" />
+          <path d="M14.12 3.88 16 2" />
+          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+          <path d="M12 20v-9" />
+          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+          <path d="M6 13H2" />
+          <path d="m3 21 3-3" />
+          <path d="M20.97 5c0 2.1-1.6 3.8-3.53 4" />
+          <path d="M22 13h-4" />
+          <path d="m21 21-3-3" />
+        </svg>
+      </button>
+      <button class="icon-btn icon-only" type="button" title="Langue" aria-label="Changer de langue">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 2a14.5 14.5 0 0 0 0 20" />
+          <path d="M12 2a14.5 14.5 0 0 1 0 20" />
+          <path d="M2 12h20" />
+        </svg>
+      </button>
+      <a class="icon-btn" href="selogger.html" title="Connexion au portail client">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21c0-4-3.6-7-8-7s-8 3-8 7" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>Portail client</span>
+      </a>
+      <a class="icon-btn" href="#" title="Espace Client / Outils">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="21" y1="9" x2="14" y2="9" />
+          <line x1="10" y1="9" x2="3" y2="9" />
+          <line x1="21" y1="15" x2="12" y2="15" />
+          <line x1="8" y1="15" x2="3" y2="15" />
+          <line x1="14" y1="7" x2="14" y2="11" />
+          <line x1="8" y1="13" x2="8" y2="17" />
+        </svg>
+        <span>Outils</span>
+      </a>
+      <a class="icon-btn primary" href="contact.html" title="Prendre contact">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+        <span>Contact</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="universe-shell">
+    <section class="page-hero" data-debug-label="Bannière univers Habitat"
+      style="--hero-image: url('images/ImageIDHome.jpg');">
+      <div class="page-hero__content" data-aos="fade-up" data-aos-duration="1000">
+        <span class="hero-kicker">ID HOME</span>
+        <h1 class="hero-title">Un habitat sain et inspirant</h1>
+        <p class="hero-lead">Revêtements techniques, confort acoustique, hygiène simplifiée : ID HOME imagine des
+          solutions qui protègent les occupants tout en valorisant chaque espace de vie.</p>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="home-intro">
+      <div class="section-frame about-layout">
+        <div data-aos="fade-right">
+          <p class="eyebrow" id="home-intro">Solutions Habitat</p>
+          <h2 class="section-heading">Conçues pour durer, pensées pour le quotidien</h2>
+          <p class="section-lead">De l’entrée aux pièces à vivre, nous sécurisons les zones de passage, améliorons le
+            confort et simplifions l’entretien. Nos équipes s’appuient sur une culture technique forte pour proposer des
+            matières résistantes et esthétiques.</p>
+          <div class="section-grid">
+            <div class="card" data-aos="zoom-in" data-aos-delay="200">
+              <h3>Confort et sécurité</h3>
+              <p>Antidérapants, résistants aux chocs et faciles à nettoyer, nos revêtements préservent la qualité de
+                l’air intérieur et protègent les occupants.</p>
+            </div>
+            <div class="card" data-aos="zoom-in" data-aos-delay="400">
+              <h3>Adaptés à chaque usage</h3>
+              <p>Habitat individuel, copropriété ou hébergement collectif : nous ajustons les textures, les formats et
+                les performances aux contraintes du lieu.</p>
+            </div>
+            <div class="card" data-aos="zoom-in" data-aos-delay="600">
+              <h3>Finitions harmonieuses</h3>
+              <p>Des teintes et détails soignés pour s’intégrer à votre identité décorative tout en assurant une
+                durabilité maximale.</p>
+            </div>
+          </div>
+          <div class="pill-row" data-aos="fade-up" data-aos-delay="800">
+            <span class="pill">Confort acoustique</span>
+            <span class="pill">Hygiène renforcée</span>
+            <span class="pill">Sécurité des passages</span>
+          </div>
+        </div>
+        <div class="about-visual" aria-hidden="true" data-aos="fade-left"></div>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="home-gallery">
+      <div class="section-frame">
+        <p class="eyebrow" id="home-gallery">Réalisations & inspirations</p>
+        <h2 class="section-heading">Des espaces de vie plus sûrs et plus chaleureux</h2>
+        <p class="section-lead">Chaque projet est accompagné par des conseils sur-mesure : choix des matériaux, gestion
+          des contraintes techniques et suivi de la pose.</p>
+        <div class="photo-grid">
+          <div class="photo-card">
+            <img src="images/ImageIDHome.jpg" alt="Revêtement antidérapant dans un espace de vie">
+            <span>Revêtements prêts à vivre</span>
+          </div>
+          <div class="photo-card">
+            <img src="images/PlanCroquis.jpg" alt="Croquis technique pour un sol d’habitat">
+            <span>Plans et croquis techniques</span>
+          </div>
+          <div class="photo-card">
+            <img src="images/fondIDGROUP.jpg" alt="Texture technique pour zones de passage">
+            <span>Textures adaptées aux passages</span>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a class="primary-btn" href="contact.html">Discuter de votre projet</a>
+          <p class="section-lead" style="margin:0; max-width:520px;">Nos équipes ID HOME vous guident sur les bonnes
+            épaisseurs, la résistance à l’humidité et la facilité d’entretien selon vos espaces.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="scripts/global.js"></script>
+  <script>
+    // Initialize AOS
+    AOS.init({
+      once: false,
+      mirror: true,
+      duration: 800,
+      easing: 'ease-out-cubic'
+    });
+
+    // GSAP Entrance Animations
+    window.addEventListener('load', () => {
+      const tl = gsap.timeline();
+      tl.from(".nav-brand", { y: -50, opacity: 0, duration: 1, ease: "power4.out" })
+        .from(".nav-links a", { y: -20, opacity: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" }, "-=0.5")
+        .from(".page-hero", { scale: 1.1, opacity: 0, duration: 1.5, ease: "power4.out" }, "-=0.5")
+        .from(".hero-kicker", { x: -30, opacity: 0, duration: 0.8, ease: "power2.out" }, "-=1")
+        .from(".hero-title", { x: -50, opacity: 0, duration: 1, ease: "power4.out" }, "-=0.8")
+        .from(".hero-lead", { x: -30, opacity: 0, duration: 0.8, ease: "power3.out" }, "-=0.6");
+    });
+  </script>
+  <script defer src="picocms.js"></script>
+</body>
+
+</html>

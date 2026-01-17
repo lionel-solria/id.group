@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ID GROUP | Le Groupe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/global.css">
+  <link rel="stylesheet" href="picocms.css">
+  <style>
+    :root {
+      --id-red: #e41e28;
+      --text-dark: #101828;
+      --text-muted: #475467;
+    }
+
+    body {
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: var(--text-dark);
+    }
+
+    .page-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 1.5rem 4rem;
+      display: grid;
+      gap: 3rem;
+    }
+
+    .page-header {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .croquis-block {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 24px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      padding: 2rem;
+    }
+
+    .croquis-block img {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #ffffff;
+    }
+
+    .croquis-block h2 {
+      margin: 0 0 0.6rem;
+    }
+
+    .croquis-block p {
+      margin: 0 0 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(228, 30, 40, 0.22);
+      background: rgba(228, 30, 40, 0.08);
+      color: var(--id-red);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="global-nav" role="banner">
+    <a class="nav-brand" href="index.html">
+      <img src="logos/ID GROUP.png" alt="ID GROUP">
+      <span>ID GROUP</span>
+      <span class="brand-tooltip" aria-hidden="true">
+        <img src="images/batiment73.png" alt="" class="brand-tooltip__image">
+        <span>
+          <p class="brand-tooltip__heading">ID GROUP</p>
+          <p class="brand-tooltip__address">Alpespace<br>47 Rue St Exupéry, 73800 Porte-de-Savoie</p>
+        </span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#das">Nos DAS</a>
+      <a href="groupe.html">Le Groupe</a>
+      <a href="engagements.html">Engagements</a>
+      <a href="actualites.html">Actualités</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn icon-only" type="button" data-debug-toggle title="Mode debug" aria-pressed="false"
+        aria-label="Activer le mode debug">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 2 1.88 1.88" />
+          <path d="M14.12 3.88 16 2" />
+          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+          <path d="M12 20v-9" />
+          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+          <path d="M6 13H2" />
+          <path d="m3 21 3-3" />
+          <path d="M20.97 5c0 2.1-1.6 3.8-3.53 4" />
+          <path d="M22 13h-4" />
+          <path d="m21 21-3-3" />
+        </svg>
+      </button>
+      <button class="icon-btn icon-only" type="button" title="Langue" aria-label="Changer de langue">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 2a14.5 14.5 0 0 0 0 20" />
+          <path d="M12 2a14.5 14.5 0 0 1 0 20" />
+          <path d="M2 12h20" />
+        </svg>
+      </button>
+      <a class="icon-btn" href="selogger.html" title="Connexion au portail client">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21c0-4-3.6-7-8-7s-8 3-8 7" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>Portail client</span>
+      </a>
+      <a class="icon-btn primary" href="contact.html" title="Prendre contact">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+        <span>Contact</span>
+      </a>
+    </div>
+  </header>
+  <main class="page-wrapper">
+    <div class="page-header">
+      <span class="pill">Le Groupe</span>
+      <h1>Une mission industrielle au service des usages.</h1>
+      <p>ID Group conçoit des solutions pour protéger les lieux de vie, les environnements professionnels et les
+        élevages. Notre modèle est fondé sur la proximité terrain, l'exigence industrielle et la capacité à imaginer des
+        réponses concrètes aux besoins de chacun.</p>
+    </div>
+
+    <section class="croquis-block">
+      <div>
+        <h2>Une vision claire, dessinée avec précision.</h2>
+        <p>Les croquis architecturaux incarnent notre capacité à structurer les espaces avec finesse : lignes nettes,
+          contrastes maîtrisés et lecture immédiate. Ils servent de base aux projets internes pour affirmer notre
+          signature visuelle.</p>
+        <p>Sur cette page dédiée, le blanc domine afin de valoriser la légèreté des traits et l'approche épurée qui
+          caractérise l'identité du groupe.</p>
+      </div>
+      <img src="images/PlanCroquis.jpg" alt="Croquis architectural ID Group">
+    </section>
+  </main>
+  <script src="scripts/global.js"></script>
+  <script defer src="picocms.js"></script>
+</body>
+
+</html>

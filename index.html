@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ID GROUP | Accueil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/global.css">
+  <link rel="stylesheet" href="picocms.css">
+  <style>
+    :root {
+      --id-red: #e41e28;
+      --text-dark: #101828;
+      --text-muted: #475467;
+      --glass: rgba(255, 255, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: 0;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .home {
+      scroll-snap-type: y mandatory;
+    }
+
+    .home section,
+    .home footer {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(2rem, 6vw, 5rem);
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.55));
+      z-index: 0;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(4px);
+      transform: scale(1.02);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      text-align: center;
+      background: var(--glass);
+      border-radius: 28px;
+      padding: clamp(2rem, 4vw, 3rem);
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(12px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .hero-content.reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .hero-content.reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero-content .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: rgba(16, 24, 40, 0.7);
+    }
+
+    .hero-content h1 {
+      margin: 0.9rem 0 1rem;
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      line-height: 1.15;
+      color: var(--text-dark);
+    }
+
+    .hero-content p {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: rgba(16, 24, 40, 0.65);
+      text-decoration: none;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      z-index: 1;
+    }
+
+    .scroll-icon {
+      width: 26px;
+      height: 44px;
+      border-radius: 999px;
+      border: 2px solid rgba(16, 24, 40, 0.5);
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-icon::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(16, 24, 40, 0.7);
+      animation: scroll-dot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes scroll-dot {
+      0% {
+        transform: translateY(-8px);
+        opacity: 0;
+      }
+
+      30% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+    }
+
+    .das-section {
+      position: relative;
+      min-height: 100vh;
+      padding: clamp(3.5rem, 7vw, 6rem);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+    }
+
+    .das-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.98));
+      z-index: 0;
+    }
+
+    .das-content {
+      position: relative;
+      z-index: 1;
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: clamp(2.4rem, 4.5vw, 3.4rem);
+    }
+
+    .das-header {
+      text-align: center;
+    }
+
+    .das-header h2 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(2rem, 3vw, 2.6rem);
+      color: var(--text-dark);
+    }
+
+    .das-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .das-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2.2rem, 4vw, 3.4rem);
+    }
+
+    .das-card {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 520px;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .das-card:hover,
+    .das-card:focus-visible {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.18);
+      outline: none;
+    }
+
+    .das-card:active {
+      transform: translateY(-4px) scale(0.99);
+    }
+
+    .das-card-content {
+      width: 100%;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+    }
+
+    .das-card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .das-card-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.18));
+    }
+
+    .das-card-content span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: rgba(16, 24, 40, 0.6);
+    }
+
+    .das-card-content h3 {
+      margin: 0.6rem 0 0.4rem;
+      font-size: 1.55rem;
+      color: var(--text-dark);
+    }
+
+    .das-card-content p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .site-footer {
+      background: #ffffff;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 2.5rem clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .footer-inner strong {
+      color: var(--text-dark);
+    }
+
+    @media (max-width: 960px) {
+      .das-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-content {
+        text-align: left;
+      }
+
+      .scroll-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-content.reveal-on-scroll {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body class="home">
+  <header class="global-nav nav-transparent" role="banner" data-debug-label="Div menu haut">
+    <a class="nav-brand" href="index.html" data-debug-label="Div logo ID GROUP">
+      <img src="logos/ID GROUP.png" alt="ID GROUP">
+      <span>ID GROUP</span>
+      <span class="brand-tooltip" aria-hidden="true">
+        <img src="images/batiment73.png" alt="" class="brand-tooltip__image">
+        <span>
+          <p class="brand-tooltip__heading">ID GROUP</p>
+          <p class="brand-tooltip__address">Alpespace<br>47 Rue St Exupéry, 73800 Porte-de-Savoie</p>
+        </span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navigation principale" data-debug-label="Navigation principale">
+      <a href="index.html" data-debug-label="Lien Accueil">Accueil</a>
+      <a href="#das" data-debug-label="Lien DAS">Nos DAS</a>
+      <a href="groupe.html" data-debug-label="Lien Groupe">Le Groupe</a>
+      <a href="engagements.html" data-debug-label="Lien Engagements">Engagements</a>
+      <a href="actualites.html" data-debug-label="Lien Actualités">Actualités</a>
+      <a href="contact.html" data-debug-label="Lien Contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn icon-only" type="button" data-debug-toggle title="Mode debug" aria-pressed="false"
+        aria-label="Activer le mode debug">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 2 1.88 1.88" />
+          <path d="M14.12 3.88 16 2" />
+          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+          <path d="M12 20v-9" />
+          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
+          <path d="M6 13H2" />
+          <path d="m3 21 3-3" />
+          <path d="M20.97 5c0 2.1-1.6 3.8-3.53 4" />
+          <path d="M22 13h-4" />
+          <path d="m21 21-3-3" />
+        </svg>
+      </button>
+      <button class="icon-btn icon-only" type="button" title="Langue" aria-label="Changer de langue">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 2a14.5 14.5 0 0 0 0 20" />
+          <path d="M12 2a14.5 14.5 0 0 1 0 20" />
+          <path d="M2 12h20" />
+        </svg>
+      </button>
+      <a class="icon-btn" href="selogger.html" title="Connexion au portail client" target="_blank"
+        rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21c0-4-3.6-7-8-7s-8 3-8 7" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>Portail client</span>
+      </a>
+      <a class="icon-btn" href="#" title="Espace Client / Outils">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="21" y1="9" x2="14" y2="9" />
+          <line x1="10" y1="9" x2="3" y2="9" />
+          <line x1="21" y1="15" x2="12" y2="15" />
+          <line x1="8" y1="15" x2="3" y2="15" />
+          <line x1="14" y1="7" x2="14" y2="11" />
+          <line x1="8" y1="13" x2="8" y2="17" />
+        </svg>
+        <span>Outils</span>
+      </a>
+      <a class="icon-btn primary" href="contact.html" title="Prendre contact">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+        <span>Contact</span>
+      </a>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="intro" data-debug-label="Bannière hero ID GROUP">
+      <video class="hero-video" autoplay muted loop playsinline>
+        <source src="images/fond.mp4" type="video/mp4">
+      </video>
+      <div class="hero-content reveal-on-scroll" data-debug-label="Bloc texte hero">
+        <div class="eyebrow">Mission du groupe</div>
+        <h1>Innover pour protéger les lieux, les équipes et les élevages.</h1>
+        <p>Nous concevons des solutions qui améliorent durablement les espaces de vie, les environnements professionnels
+          et les élevages. Une mission claire, portée par un groupe industriel engagé et proche du terrain.</p>
+      </div>
+      <a class="scroll-hint" href="#das" aria-label="Aller à la section Nos DAS">
+        <span class="scroll-icon" aria-hidden="true"></span>
+        Défiler
+      </a>
+    </section>
+
+    <section class="das-section" id="das" data-debug-label="Section DAS">
+      <div class="das-content">
+        <div class="das-header">
+          <h2>Notre univers</h2>
+          <p>Des univers clairs, réalistes et ancrés dans les usages pour accompagner chaque métier.</p>
+        </div>
+        <div class="das-grid">
+          <a class="das-card" href="home.html" style="background-image: url('images/ImageIDHome.jpg');">
+            <div class="das-card-content">
+              <span class="das-card-meta">
+                <img class="das-card-logo" src="logos/ID HOME.png" alt="Logo ID HOME">
+                ID HOME
+              </span>
+              <h3>Habitat &amp; Espaces de vie</h3>
+              <p>Des solutions esthétiques et protectrices pour des intérieurs accueillants.</p>
+            </div>
+          </a>
+          <a class="das-card" href="pro.html" style="background-image: url('images/ImageIDPro.jpg');">
+            <div class="das-card-content">
+              <span class="das-card-meta">
+                <img class="das-card-logo" src="logos/ID PRO.png" alt="Logo ID PRO">
+                ID PRO
+              </span>
+              <h3>Protection, Hygiène &amp; Sécurité</h3>
+              <p>Des équipements fiables pour les environnements professionnels exigeants.</p>
+            </div>
+          </a>
+          <a class="das-card" href="agri.html" style="background-image: url('images/ImageIDAgri.jpg');">
+            <div class="das-card-content">
+              <span class="das-card-meta">
+                <img class="das-card-logo" src="logos/ID AGRI.png" alt="Logo ID AGRI">
+                ID AGRI
+              </span>
+              <h3>Élevage &amp; Bien-être animal</h3>
+              <p>Des produits pensés pour le confort des animaux et la sécurité des équipes.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div><strong>ID GROUP</strong> · Solutions durables pour tous vos espaces.</div>
+      <div>© 2024 ID Group · Tous droits réservés</div>
+    </div>
+  </footer>
+
+  <script src="scripts/global.js"></script>
+  <script>
+    const heroSection = document.getElementById('intro');
+    const dasSection = document.getElementById('das');
+    const navBar = document.querySelector('.global-nav');
+    const heroContent = document.querySelector('.hero-content.reveal-on-scroll');
+
+    if (heroSection && dasSection) {
+      heroSection.addEventListener('wheel', (event) => {
+        if (event.deltaY > 0) {
+          dasSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, { passive: true });
+    }
+
+    const revealHeroContent = () => {
+      if (!heroContent || heroContent.classList.contains('is-visible')) return;
+      heroContent.classList.add('is-visible');
+    };
+
+    if (heroContent) {
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) {
+          revealHeroContent();
+        }
+      }, { passive: true });
+
+      setTimeout(revealHeroContent, 1200);
+    }
+
+    const updateNav = () => {
+      if (!navBar) return;
+      navBar.classList.toggle('is-scrolled', window.scrollY > 40);
+    };
+
+    updateNav();
+    window.addEventListener('scroll', updateNav, { passive: true });
+  </script>
+  <script defer src="picocms.js"></script>
+</body>
+
+</html>
