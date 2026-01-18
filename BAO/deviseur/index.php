@@ -13,11 +13,10 @@ $sessionData = json_encode($_SESSION);
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Générateur de devis</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/new-design.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Nunito:wght@600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
@@ -26,408 +25,291 @@ $sessionData = json_encode($_SESSION);
     referrerpolicy="no-referrer"></script>
   <script src="https://unpkg.com/split.js/dist/split.min.js" defer></script>
   <script>
-    // Injection des données de session PHP pour utilisation par le JS
     window.PHP_SESSION_DATA = <?php echo $sessionData ?: '{}'; ?>;
   </script>
   <script src="js/app.js" type="module" defer></script>
-  <style>
-    /* Toggle Switch Style from selogger.html */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 22px;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: #ccc;
-      transition: .4s;
-      border-radius: 34px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 16px;
-      width: 16px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: .4s;
-      border-radius: 50%;
-    }
-
-    input:checked+.slider {
-      background-color: #de0c1a;
-    }
-
-    input:checked+.slider:before {
-      transform: translateX(22px);
-    }
-  </style>
 </head>
 
-<body class="site-body min-h-screen">
-  <!-- Sélecteur Webhook (Haut gauche) -->
-  <div
-    style="position: absolute; top: 1.5rem; left: 1.5rem; z-index: 9999; display: flex; align-items: center; gap: 0.75rem; background: white; padding: 0.75rem; border-radius: 0.5rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); border: 1px solid #f3f4f6;">
-    <label class="switch">
-      <input type="checkbox" id="webhookToggle" checked>
-      <span class="slider"></span>
-    </label>
-    <div style="display: flex; flex-direction: column;">
-      <span id="envLabel"
-        style="font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.05em; color: #de0c1a;">Production</span>
-      <span style="font-size: 8px; color: #9ca3af; line-height: 1;">Environnement</span>
+<body class="site-body">
+  <!-- HEADER GLOBAL -->
+  <header class="app-header" id="app-header">
+    <div class="header-left">
+      <div class="app-branding">
+        <img src="media/ID GROUP.png" alt="ID Group" class="app-logo" />
+      </div>
+
+      <!-- Barre de recherche -->
+      <div class="search-box">
+        <input id="search" type="search" placeholder="Rechercher un produit..." />
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+
+      <!-- Filtre Catégorie -->
+      <select id="category-filter-select" class="header-select">
+        <option value="">Toutes les catégories</option>
+      </select>
+
+      <!-- Sélecteur de Colonnes -->
+      <div class="column-selector">
+        <span class="label">Affichage :</span>
+        <select id="grid-columns-select" class="header-select compact">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
     </div>
-  </div>
-  <main class="mx-auto w-full max-w-[120rem] px-4 pb-24">
-    <div id="main-layout" class="main-layout">
-      <aside id="quote-panel" class="split-panel rounded-2xl bg-white p-0 shadow-lg brand-surface">
-        <nav class="site-nav" data-collapsed="false">
-          <div class="site-nav__inner">
-            <div class="site-nav__top-row">
-              <div class="site-nav__branding">
-                <img src="media/ID GROUP.png" alt="ID Group" class="brand-logo" />
-                <div class="site-nav__branding-text">
-                  <p class="brand-title">ID GROUP</p>
-                  <span id="webhook-mode-badge" class="webhook-mode-badge" aria-live="polite"></span>
-                </div>
-              </div>
-              <div class="site-nav__identity-group">
-                <form id="siret-form" class="site-nav__identity" autocomplete="off">
-                  <label for="siret-input" class="site-nav__identity-label">SIRET</label>
-                  <div class="site-nav__identity-controls">
-                    <input id="siret-input" name="siret" type="text" inputmode="numeric" maxlength="14"
-                      placeholder="Numéro SIRET (14 chiffres)" class="site-nav__identity-input" />
-                    <button id="siret-submit" type="submit" class="btn-secondary btn-icon"
-                      data-tooltip="Identifier le client" aria-label="Identifier le client">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                        <path d="M21 21l-4.35-4.35m0 0a7 7 0 1 0-9.9-9.9 7 7 0 0 0 9.9 9.9Z" fill="none"
-                          stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-                      </svg>
-                      <span class="sr-only">Identifier</span>
-                    </button>
-                  </div>
-                  <p id="siret-feedback" class="site-nav__identity-feedback" aria-live="polite"></p>
-                </form>
-                <div id="client-identity" class="site-nav__client" aria-live="polite" hidden>
-                  <div class="site-nav__client-text w-full">
-                    <h3 id="client-identity-company" class="font-bold text-slate-900 text-lg leading-tight mb-1"></h3>
-                    <p id="client-identity-meta" class="text-xs text-slate-500 mb-2"></p>
 
-                    <div class="flex flex-col gap-0.5 border-t border-slate-100 pt-2 mb-2">
-                      <p id="client-identity-contact-name" class="text-sm font-medium text-slate-700"></p>
-                      <div class="flex flex-wrap gap-x-3 text-xs text-slate-500">
-                        <span id="client-identity-email" class="flex items-center gap-1"></span>
-                        <span id="client-identity-phone" class="flex items-center gap-1"></span>
-                      </div>
-                    </div>
-
-                    <p id="client-identity-discount" class="text-base font-bold text-slate-900" hidden>
-                      Remise client : <span id="header-discount">0&nbsp;%</span>
-                    </p>
-                  </div>
-
-                  <div class="mt-2 pt-2 border-t border-slate-100 w-full">
-                    <label for="quote-subject" class="text-xs font-medium text-slate-500">Sujet</label>
-                    <input type="text" id="quote-subject"
-                      class="mt-1 block w-full rounded border-slate-200 bg-slate-50 px-2 py-1 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
-                      placeholder="Sujet du devis..." />
-                  </div>
-
-                </div>
-              </div>
-            </div>
-            <div class="site-nav__bottom-row">
-              <div class="site-nav__actions-group">
-                <div class="site-nav__cart-actions">
-                  <button id="save-cart" type="button" class="btn-secondary btn-icon"
-                    data-tooltip="Sauvegarder le panier" aria-label="Sauvegarder le panier">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                      <path d="M7 4h10l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm5 0v5" fill="none"
-                        stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-                      <path d="M9 3h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                        stroke-width="1.5" />
-                      <path d="M9 13h6v6H9z" fill="none" stroke="currentColor" stroke-linecap="round"
-                        stroke-linejoin="round" stroke-width="1.5" />
-                    </svg>
-                    <span class="sr-only">Sauvegarder</span>
-                  </button>
-                  <button id="restore-cart" type="button" class="btn-secondary btn-icon"
-                    data-tooltip="Restaurer une sauvegarde" aria-label="Restaurer une sauvegarde">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                      <path d="M4 4v6h6M20 20v-6h-6" fill="none" stroke="currentColor" stroke-linecap="round"
-                        stroke-linejoin="round" stroke-width="1.5" />
-                      <path d="M19 5a8.5 8.5 0 0 0-14.5 6.36M5 19a8.5 8.5 0 0 0 14.5-6.36" fill="none"
-                        stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-                    </svg>
-                    <span class="sr-only">Restaurer</span>
-                  </button>
-                  <input id="restore-cart-input" type="file" accept="application/json" class="sr-only" />
-                </div>
-                <div class="site-nav__view-actions">
-                  <div class="viewport-toggle" data-mode="desktop">
-                    <button id="viewport-mode-toggle" type="button" class="viewport-toggle__button">
-                      <svg aria-hidden="true" class="viewport-toggle__icon" viewBox="0 0 32 32">
-                        <rect data-role="viewport-screen" x="3" y="6" width="26" height="20" rx="3" ry="3" />
-                        <rect data-role="viewport-stand" class="viewport-toggle__icon-stand" x="12" y="26" width="8"
-                          height="2" rx="1" ry="1" />
-                      </svg>
-                      <span id="viewport-mode-label" class="viewport-toggle__label">Mode : Bureau</span>
-                    </button>
-                  </div>
-                  <button id="mobile-view-toggle" type="button"
-                    class="btn-secondary btn-secondary--compact site-nav__mobile-toggle" aria-pressed="false">
-                    <span id="mobile-view-toggle-label" class="site-nav__mobile-toggle-label">Voir le pied de
-                      page</span>
-                  </button>
-                </div>
-                <div class="site-nav__primary-actions">
-                  <button id="generate-pdf" class="btn-primary btn-icon" data-tooltip="Imprimer le devis"
-                    aria-label="Imprimer le devis" type="button">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                      <path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"
-                        fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                        stroke-width="1.5" />
-                      <path d="M7 13h10v8H7z" fill="none" stroke="currentColor" stroke-linecap="round"
-                        stroke-linejoin="round" stroke-width="1.5" />
-                    </svg>
-                    <span class="sr-only">Imprimer</span>
-                  </button>
-                  <button id="submit-order" class="btn-primary btn-icon" data-tooltip="Passer commande"
-                    aria-label="Passer commande" type="button" disabled aria-disabled="true">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                      <path d="M3 5h2l2 12h12l2-8H6" fill="none" stroke="currentColor" stroke-linecap="round"
-                        stroke-linejoin="round" stroke-width="1.5" />
-                      <circle cx="9" cy="19" r="1.5" fill="currentColor" />
-                      <circle cx="18" cy="19" r="1.5" fill="currentColor" />
-                    </svg>
-                    <span class="sr-only">Passer commande</span>
-                  </button>
-                  <button id="send-order-webhook" class="btn-primary btn-icon" data-tooltip="Je commande"
-                    aria-label="Je commande" type="button" disabled aria-disabled="true">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                      <path d="M3.75 3.75 20.25 12 3.75 20.25 5.625 12 3.75 3.75Z" fill="none" stroke="currentColor"
-                        stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-                    </svg>
-                    <span class="sr-only">Je commande</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+    <div class="header-center">
+      <!-- Widget Identité Client -->
+      <div id="client-identity" class="client-identity-widget" hidden>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span id="client-identity-company" class="client-name"></span>
+            <span id="client-identity-discount" class="discount-badge" hidden>-<span
+                id="header-discount"></span>%</span>
           </div>
-        </nav>
-        <div class="site-nav__tree" hidden>
-          <label for="catalogue-tree" class="site-nav__tree-label">Catégories</label>
-          <select id="catalogue-tree" class="site-nav__tree-select">
-            <option value="">Sélectionner une catégorie ou un article</option>
-          </select>
+          <span id="client-identity-contact-name" class="client-contact"></span>
         </div>
-        <div class="quote-panel__content">
-          <footer class="quote-summary-panel border-b border-slate-200 pb-4">
-            <dl class="space-y-2 text-sm text-slate-600">
-              <div class="flex items-center justify-between">
-                <dt>Total HT produits</dt>
-                <dd id="summary-products" class="font-semibold text-slate-900">0,00 €</dd>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <dt class="flex-1">Remise (%)</dt>
-                <dd class="flex items-center gap-2">
-                  <input id="discount" type="text" value="0" readonly
-                    class="h-9 w-20 cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-2 text-right text-sm text-slate-500" />
-                </dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt>Montant remise</dt>
-                <dd id="summary-discount" class="text-slate-900">-0,00 €</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt>Ecopart totale</dt>
-                <dd id="summary-ecotax" class="text-amber-600">0,00 €</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt>Base HT après remise + Ecopart</dt>
-                <dd id="summary-net" class="text-slate-900">0,00 €</dd>
-              </div>
-              <div class="flex items-center justify-between">
-                <dt>TVA (20%)</dt>
-                <dd id="summary-vat" class="text-slate-900">0,00 €</dd>
-              </div>
-              <div class="flex items-center justify-between text-base font-semibold text-slate-900">
-                <dt>Total TTC</dt>
-                <dd id="summary-total">0,00 €</dd>
-              </div>
-            </dl>
-          </footer>
-          <header class="mt-4 flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-semibold text-slate-900">Devis en cours</h2>
-              <p class="text-sm text-slate-500">Ajustez les quantités et vérifiez les totaux en temps réel.</p>
-            </div>
-          </header>
-          <div id="quote-empty"
-            class="mt-4 flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-10 w-10 text-slate-300" fill="none"
-              stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M4.5 19.5h15a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 19.5 4.5h-15A1.5 1.5 0 0 0 3 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
-            </svg>
-            <p>Aucun article n'a encore été ajouté. Utilisez le bouton « Ajouter au devis » sur un produit.</p>
-          </div>
-          <div id="quote-list" class="mt-4 hidden flex-1 space-y-4 overflow-y-auto pr-1"></div>
-          <div class="mt-6 space-y-4">
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <label for="general-comment" class="text-sm font-medium text-slate-700">Commentaire général</label>
-              <textarea id="general-comment"
-                class="general-comment mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                placeholder="Ajoutez un message qui apparaîtra sur le devis généré..."></textarea>
-            </div>
-          </div>
+        <!-- Hidden fields required by app.js -->
+        <span id="client-identity-email" hidden></span>
+        <span id="client-identity-phone" hidden></span>
+        <span id="client-identity-meta" hidden></span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <!-- Webhook Switch -->
+      <div class="webhook-switch-container">
+        <label class="switch">
+          <input type="checkbox" id="webhookToggle" checked>
+          <span class="slider"></span>
+        </label>
+        <div class="switch-labels">
+          <span id="envLabel" class="prod-label">PROD</span>
+          <span class="env-sublabel">ENV</span>
         </div>
-      </aside>
-      <section id="catalogue-panel" aria-labelledby="catalogue-title" class="split-panel gap-6">
-        <header class="catalogue-header flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm brand-surface">
-          <div>
-            <h1 id="catalogue-title" class="text-2xl font-semibold text-slate-900 brand-heading">Catalogue produits</h1>
-            <p class="mt-1 text-sm text-slate-500 brand-text-muted">
-              Parcourez le catalogue et ajoutez les articles souhaités directement à votre devis.
-            </p>
-          </div>
-          <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-            <div class="relative w-full lg:max-w-md">
-              <label for="search" class="sr-only">Rechercher un produit</label>
-              <input id="search" type="search" placeholder="Rechercher par nom ou référence..."
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-700 shadow-inner focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 brand-input" />
-              <svg class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                  d="m21 21-4.35-4.35m0 0a7 7 0 1 0-9.9-9.9 7 7 0 0 0 9.9 9.9Z" />
-              </svg>
+      </div>
+
+      <!-- Actions -->
+      <a id="btn-coupe-redirect" href="coupe.php" class="btn-prominent" title="Tapis à la coupe">
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
+        </svg>
+        <span>Tapis à la Coupe</span>
+      </a>
+
+      <button id="generate-pdf" class="btn-primary btn-icon" title="Imprimer PDF">
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+      </button>
+
+      <button id="submit-order" class="btn-prominent-success" title="Recevoir mon devis et commander" disabled>
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Recevoir mon Devis</span>
+      </button>
+
+      <!-- Hidden webhook trigger -->
+      <button id="send-order-webhook" hidden></button>
+
+      <!-- Hidden file input for restore -->
+      <input id="restore-cart-input" type="file" accept="application/json" hidden />
+
+
+      <!-- Mobile Toggle (Footer access) -->
+      <button id="mobile-view-toggle" class="btn-secondary btn-icon" hidden>
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <main class="app-layout">
+    <div id="main-layout" class="main-layout flex gap-4 h-full p-4">
+
+      <!-- SIDEBAR: DEVIS -->
+      <aside id="quote-panel" class="quote-sidebar rounded-2xl shadow-lg border border-slate-200">
+        <div class="quote-panel__content flex flex-col h-full bg-white rounded-2xl overflow-hidden">
+
+          <!-- Header Sidebar -->
+          <header class="p-4 border-b border-slate-100 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-bold text-secondary">Devis en cours</h2>
+              <span class="quote-count text-xs font-bold px-2 py-1 bg-blue-100 text-blue-700 rounded-full"
+                id="quote-count-badge" hidden>0</span>
             </div>
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center xl:w-auto">
-              <div class="relative sm:w-56 xl:w-64">
-                <button id="category-filter-button" type="button"
-                  class="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 shadow-inner transition hover:border-blue-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 brand-select"
-                  aria-haspopup="true" aria-expanded="false">
-                  <span id="category-filter-label">Toutes les catégories</span>
-                  <svg class="h-4 w-4 text-slate-400 transition-transform" data-role="chevron"
-                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                      d="M19.5 8.25 12 15.75 4.5 8.25" />
-                  </svg>
-                </button>
-                <div id="category-filter-menu" class="category-filter-menu" role="menu"
-                  aria-labelledby="category-filter-button">
-                  <div class="category-filter-header">
-                    <p class="text-sm font-semibold text-slate-900">Catégories</p>
-                    <button id="category-filter-clear" type="button"
-                      class="text-xs font-semibold text-blue-600 transition hover:text-blue-700">Réinitialiser</button>
-                  </div>
-                  <div id="category-filter-options" class="category-filter-options" role="group"
-                    aria-label="Filtrer par catégories"></div>
-                  <div class="category-filter-footer">
-                    <p class="text-xs text-slate-500">Sélectionnez une ou plusieurs catégories pour affiner la liste.
-                    </p>
-                    <button id="category-filter-close" type="button"
-                      class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Fermer</button>
-                  </div>
-                </div>
-              </div>
-              <label for="unit-filter"
-                class="flex flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 shadow-inner transition focus-within:border-blue-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 brand-select">
-                <span class="text-xs uppercase tracking-wide text-slate-500">Unité</span>
-                <select id="unit-filter"
-                  class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-                  <option value="">Toutes les unités</option>
-                </select>
-              </label>
-              <label for="product-grid-columns"
-                class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 shadow-inner transition focus-within:border-blue-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 brand-select">
-                <span class="text-xs uppercase tracking-wide text-slate-500">Colonnes</span>
-                <select id="product-grid-columns"
-                  class="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-                  <option value="2">2</option>
-                  <option value="3" selected>3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                </select>
-              </label>
-              <button id="reset-filters" type="button"
-                class="btn-secondary btn-secondary--compact flex items-center gap-2 self-start sm:self-auto">
-                <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                  <path d="M4 4h6M4 10h10M4 16h6M15 16l3 3 3-3M21 7l-3-3-3 3" fill="none" stroke="currentColor"
-                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+
+            <!-- Actions Rapides -->
+            <div class="grid grid-cols-3 gap-2">
+              <button id="save-cart"
+                class="flex flex-col items-center justify-center p-2 rounded hover:bg-slate-50 text-slate-600 transition-colors text-xs gap-1 border border-slate-200"
+                title="Sauvegarder ce devis (fichier)">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                 </svg>
-                <span>Supprimer les filtres</span>
+                <span>Sauvegarder</span>
+              </button>
+              <button id="restore-cart"
+                class="flex flex-col items-center justify-center p-2 rounded hover:bg-slate-50 text-slate-600 transition-colors text-xs gap-1 border border-slate-200"
+                title="Charger un devis existant">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Restaurer</span>
+              </button>
+              <button id="clear-cart"
+                class="flex flex-col items-center justify-center p-2 rounded hover:bg-red-50 text-red-500 transition-colors text-xs gap-1 border border-red-100"
+                title="Tout supprimer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Vider</span>
               </button>
             </div>
+
+            <input type="text" id="quote-subject"
+              class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+              placeholder="Sujet / Référence commande..." />
+          </header>
+
+          <!-- Liste des articles -->
+          <div id="quote-list" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+
+          <!-- Empty State -->
+          <div id="quote-empty"
+            class="flex flex-1 flex-col items-center justify-center p-6 text-center text-sm text-slate-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-slate-300 mb-2" fill="none"
+              viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6l4 2" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            </svg>
+            <p>Votre devis est vide.</p>
           </div>
-        </header>
-        <div id="product-feedback" class="hidden rounded-2xl bg-amber-50 px-6 py-4 text-sm text-amber-700 shadow-sm">
+
+          <!-- Commentaire -->
+          <div class="p-4 border-t border-slate-100">
+            <textarea id="general-comment"
+              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none"
+              placeholder="Commentaire général..." rows="2"></textarea>
+          </div>
+
+          <!-- Totaux -->
+          <footer class="quote-summary-panel border-t border-slate-200 p-4 bg-slate-50">
+            <dl class="space-y-2 text-sm text-slate-600">
+
+              <!-- Total HT -->
+              <div class="flex items-center justify-between">
+                <dt>Total HT</dt>
+                <dd id="summary-net" class="font-semibold text-slate-900">0,00 €</dd>
+              </div>
+
+              <!-- Eco-participation -->
+              <div class="flex items-center justify-between">
+                <dt class="text-slate-500">dont Éco-participation</dt>
+                <dd id="summary-ecotax" class="text-slate-500">0,00 €</dd>
+              </div>
+
+              <!-- TVA -->
+              <div class="flex items-center justify-between">
+                <dt>TVA (20%)</dt>
+                <dd id="summary-vat">0,00 €</dd>
+              </div>
+
+              <!-- Remise Control (Input only) -->
+              <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                <dt class="flex-1">Remise globale (%)</dt>
+                <dd>
+                  <input id="discount" type="number" min="0" max="100" value="0"
+                    class="h-7 w-16 text-center rounded border border-slate-200 bg-white text-sm" />
+                </dd>
+              </div>
+
+              <!-- Total TTC -->
+              <div class="flex items-center justify-between text-base font-bold text-secondary pt-2">
+                <dt>Total TTC</dt>
+                <dd id="summary-total">0,00 €</dd>
+              </div>
+
+              <!-- Hidden fields for compatibility if needed -->
+              <div style="display:none">
+                <span id="summary-products"></span>
+                <span id="summary-discount"></span>
+              </div>
+
+            </dl>
+          </footer>
         </div>
-        <div id="product-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3"></div>
+      </aside>
+
+      <!-- PANNEAU CATALOGUE -->
+      <section id="catalogue-panel" class="flex-1 flex flex-col min-w-0">
+        <div
+          class="catalog-scroll-area flex-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
+          <div id="product-feedback" class="hidden mb-4 p-4 rounded bg-amber-50 text-amber-800"></div>
+          <div id="product-grid" class="products-grid"></div>
+        </div>
       </section>
+
     </div>
   </main>
 
+  <!-- TEMPLATES -->
   <template id="product-card-template">
-    <article class="product-card group flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm transition">
+    <article class="product-card">
       <div class="product-image-frame">
         <img class="product-image" alt="" />
         <div class="product-reference-badge">
           <span class="product-reference"></span>
         </div>
       </div>
-      <div class="mt-4 flex flex-1 flex-col gap-4">
-        <div class="flex flex-1 flex-col">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="product-category-badge"></span>
-            <span class="score-badge" data-score="NR"></span>
-          </div>
-          <h3 class="product-name mt-2 text-base font-semibold text-slate-900"></h3>
-          <p class="product-description mt-2 line-clamp-3 text-sm text-slate-500"></p>
+      <div class="card-body">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="product-category-badge"></span>
+          <span class="score-badge" data-score="NR"></span>
         </div>
+        <h3 class="product-name"></h3>
+        <p class="product-description" style="display:none"></p>
         <div class="product-actions">
           <div class="product-price-block">
-            <p class="product-price-original"></p>
-            <p class="product-price-discounted"></p>
-            <p class="product-unit text-xs text-slate-400"></p>
-            <p class="product-ecotax text-xs font-semibold text-amber-600"></p>
-            <p class="product-weight text-xs text-slate-400"></p>
+            <span class="product-price-original"
+              style="text-decoration: line-through; font-size: 0.8rem; color: #94a3b8;"></span>
+            <span class="product-price-discounted"></span>
+            <span class="price-unit product-unit"></span>
+            <span class="product-ecotax text-[0.65rem] text-amber-600 font-semibold"></span>
+            <span class="product-weight" style="display:none"></span>
           </div>
-          <div class="flex flex-col items-end gap-2">
-            <button class="view-details btn-secondary btn-icon" type="button" aria-label="Voir les détails">
-              <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                <path
-                  d="M2.25 12c1.8-4 5.48-6.75 9.75-6.75s7.95 2.75 9.75 6.75c-1.8 4-5.48 6.75-9.75 6.75S4.05 16 2.25 12Z"
-                  fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
-                <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke="currentColor" stroke-linecap="round"
-                  stroke-linejoin="round" stroke-width="1.5" />
+
+          <div class="flex gap-2">
+            <button class="view-details btn-secondary btn-icon" title="Voir détails">
+              <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
               </svg>
-              <span class="sr-only">Voir les détails</span>
             </button>
-            <button class="add-to-quote btn-primary btn-icon" type="button" aria-label="Ajouter au devis">
-              <svg aria-hidden="true" viewBox="0 0 24 24" class="icon">
-                <path d="M3 5h2l2 12h12l2-8H6" fill="none" stroke="currentColor" stroke-linecap="round"
-                  stroke-linejoin="round" stroke-width="1.5" />
-                <circle cx="9" cy="19" r="1.5" fill="currentColor" />
-                <circle cx="18" cy="19" r="1.5" fill="currentColor" />
+            <button class="add-to-quote btn-primary btn-icon" title="Ajouter au devis">
+              <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
-              <span class="sr-only">Ajouter au devis</span>
             </button>
           </div>
         </div>
@@ -436,279 +318,195 @@ $sessionData = json_encode($_SESSION);
   </template>
 
   <template id="quote-item-template">
-    <div class="quote-row" data-expanded="false">
-      <div class="quote-summary">
-        <button class="toggle-details" type="button" aria-expanded="false">
-          <span class="summary-chevron" aria-hidden="true"></span>
-          <span class="summary-title">
-            <span class="quote-name"></span>
-            <span class="quote-reference"></span>
-          </span>
-          <span class="summary-quantity" data-role="summary-quantity"></span>
-          <span class="summary-total" data-role="summary-total">
-            <span class="summary-total-original"></span>
-            <span class="summary-total-discounted"></span>
-          </span>
-        </button>
-        <button class="remove-item" type="button">Retirer</button>
+    <div class="quote-item" data-expanded="false">
+      <!-- Summary Row -->
+      <div class="quote-summary flex justify-between items-start w-full">
+        <div class="flex-1 cursor-pointer toggle-details-area">
+          <div class="flex items-center gap-2">
+            <span class="summary-chevron text-slate-400">►</span>
+            <span class="quote-reference text-xs font-bold text-slate-500 uppercase"></span>
+          </div>
+          <span class="quote-name block font-semibold text-secondary text-sm mt-1"></span>
+        </div>
+        <div class="flex flex-col items-end">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-bold text-slate-600">x<span
+                data-role="summary-quantity"></span></span>
+            <span class="summary-total font-bold text-primary text-sm" data-role="summary-total"></span>
+          </div>
+          <button class="remove-item text-xs text-red-500 hover:underline">Retirer</button>
+        </div>
       </div>
-      <div class="quote-details">
-        <div class="quote-meta">
-          <p class="quote-unit text-xs text-slate-500">
-            Unité de vente : <span data-role="quantity-unit"></span>
-          </p>
-          <p class="quote-ecotax text-xs text-amber-600"></p>
-          <p class="quote-weight text-xs text-slate-500"></p>
-          <div class="quote-score">
-            <span class="score-badge" data-score="NR"></span>
+
+      <!-- Details Row (Hidden by default) -->
+      <div class="quote-details hidden mt-3 pt-3 border-t border-slate-100">
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-500 mb-2">
+          <span>Unité: <span data-role="quantity-unit"></span></span>
+          <span>Poids: <span class="quote-weight"></span></span>
+        </div>
+
+        <!-- Quantity Control -->
+        <div class="quantity-control flex items-center justify-between bg-slate-50 p-2 rounded-lg mb-2">
+          <span class="text-xs font-semibold">Qté:</span>
+          <div class="flex items-center gap-2">
+            <button class="qty-btn decrease">-</button>
+            <span data-role="quantity-value" class="font-bold text-sm w-8 text-center"></span>
+            <button class="qty-btn increase">+</button>
           </div>
         </div>
-        <div class="quote-body">
-          <div class="quantity-column">
-            <div class="quantity-unit-controls hidden" data-mode="unit">
-              <button class="decrease" type="button">−</button>
-              <span data-role="quantity-value" class="quantity-value"></span>
-              <button class="increase" type="button">+</button>
-            </div>
-            <div class="quantity-area-controls hidden" data-mode="area">
-              <div class="dimension-grid">
-                <label>
-                  Longueur (m)
-                  <input type="number" min="0" step="0.01" class="length-input" />
-                </label>
-                <label>
-                  Largeur (m)
-                  <input type="number" min="0" step="0.01" class="width-input" />
-                </label>
-              </div>
-              <p class="quote-dimensions"></p>
-              <p class="quote-area">
-                Surface calculée :
-                <span data-role="quantity-value"></span>
-                <span data-role="quantity-unit" class="area-unit"></span>
-              </p>
-            </div>
+
+        <!-- Area Inputs (if needed) -->
+        <div class="area-controls hidden bg-slate-50 p-2 rounded-lg mb-2" data-mode="area">
+          <div class="flex gap-2 mb-1">
+            <label class="flex-1 text-xs">L (m) <input type="number" min="0" step="0.01"
+                class="length-input w-full border border-slate-300 rounded px-1" /></label>
+            <label class="flex-1 text-xs">l (m) <input type="number" min="0" step="0.01"
+                class="width-input w-full border border-slate-300 rounded px-1" /></label>
           </div>
-          <div class="price-column">
-            <div>
-              <span class="price-label">PU HT</span>
-              <span class="unit-price">
-                <span class="unit-price-original"></span>
-                <span class="unit-price-discounted"></span>
-              </span>
-            </div>
-            <div>
-              <span class="price-label">Ecopart</span>
-              <span class="line-ecotax"></span>
-            </div>
-            <div>
-              <span class="price-label">Total ligne (hors Ecopart)</span>
-              <span class="line-total">
-                <span class="line-total-original"></span>
-                <span class="line-total-discounted"></span>
-              </span>
-            </div>
-            <div>
-              <span class="price-label">Total ligne + Ecopart</span>
-              <span class="line-total-with-ecotax">
-                <span class="line-total-with-ecotax-original"></span>
-                <span class="line-total-with-ecotax-discounted"></span>
-              </span>
-            </div>
+          <p class="text-xs text-right">Surf: <span data-role="quantity-value"></span> m²</p>
+        </div>
+
+        <!-- Prices -->
+        <div class="price-details text-xs bg-slate-50 p-2 rounded-lg">
+          <div class="flex justify-between"><span>PU HT:</span> <span class="unit-price"></span></div>
+          <div class="flex justify-between text-amber-600"><span>Ecotaxe:</span> <span class="line-ecotax"></span></div>
+          <div class="flex justify-between font-bold border-t border-slate-200 mt-1 pt-1"><span>Total Ligne:</span>
+            <span class="line-total-with-ecotax"></span>
           </div>
         </div>
-        <div class="quote-comment-block">
-          <label>Commentaire sur l'article</label>
-          <textarea class="quote-comment"
-            placeholder="Ajoutez une précision qui apparaîtra dans le devis..."></textarea>
-        </div>
+
+        <textarea class="quote-comment w-full mt-2 text-xs border border-slate-200 rounded p-2"
+          placeholder="Note..."></textarea>
       </div>
     </div>
   </template>
 
-  <div id="save-cart-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-cart-title"
-    data-open="false">
-    <div class="modal-card save-cart-modal">
-      <form id="save-cart-form" class="modal-body save-cart-modal__body">
-        <h2 id="save-cart-title" class="save-cart-modal__title">Sauvegarder le panier</h2>
-        <p class="save-cart-modal__subtitle">Choisissez un nom pour retrouver facilement votre sélection.</p>
-        <label for="save-cart-name" class="save-cart-modal__label">Nom du panier</label>
-        <input id="save-cart-name" name="saveCartName" type="text" maxlength="80" class="save-cart-modal__input"
-          placeholder="Ex. Projet magasin" required />
-        <p id="save-cart-error" class="form-error" role="alert" hidden></p>
-        <div class="modal-actions save-cart-modal__actions">
-          <button id="save-cart-cancel" type="button" class="btn-secondary">Annuler</button>
+  <!-- MODALS -->
+  <div id="product-modal" class="modal-backdrop" aria-hidden="true" hidden>
+    <div class="modal-card">
+      <button id="product-modal-close" class="modal-close-btn">×</button>
+      <div class="modal-content">
+        <div class="modal-img-col">
+          <img id="product-modal-image" src="" alt="" />
+        </div>
+        <div class="modal-info-col">
+          <h3 id="product-modal-title"></h3>
+          <p id="product-modal-reference" class="text-xs font-bold text-slate-400 uppercase mt-1"></p>
+          <div id="product-modal-description" class="mt-4 text-sm text-slate-600"></div>
+
+          <div class="modal-meta-grid mt-4">
+            <div class="meta-item">
+              <span class="label">Unité</span>
+              <span id="product-modal-unit" class="value"></span>
+            </div>
+            <div class="meta-item">
+              <span class="label">Ecotaxe</span>
+              <span id="product-modal-ecotax" class="value text-amber-600"></span>
+            </div>
+            <div class="meta-item">
+              <span class="label">Poids</span>
+              <span id="product-modal-weight" class="value"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="save-cart-modal" class="modal-backdrop" hidden>
+    <div class="modal-card small">
+      <form id="save-cart-form">
+        <h3>Sauvegarder le panier</h3>
+        <input type="text" id="save-cart-name" placeholder="Nom du projet..." required />
+        <div class="modal-actions">
+          <button type="button" id="save-cart-cancel" class="btn-secondary">Annuler</button>
           <button type="submit" class="btn-primary">Sauvegarder</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="product-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="product-modal-title"
-    data-open="false">
+  <div id="order-confirmation-modal" class="modal-backdrop" hidden>
     <div class="modal-card">
-      <img id="product-modal-image" alt="" />
-      <div class="modal-body">
-        <div class="flex flex-col gap-1">
-          <p id="product-modal-reference" class="text-xs uppercase tracking-wide text-slate-400"></p>
-          <h3 id="product-modal-title" class="text-xl font-semibold text-slate-900"></h3>
+      <button id="order-confirmation-close" class="modal-close-btn">×</button>
+      <div class="flex flex-col gap-6">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-2xl font-bold text-slate-800">Confirmation de la demande</h2>
+          <p class="text-slate-500 mt-1">Veuillez vérifier le contenu de votre devis avant validation.</p>
         </div>
-        <p id="product-modal-description" class="text-sm leading-relaxed text-slate-600"></p>
-        <dl class="modal-meta">
-          <div class="modal-meta-item">
-            <dt>Unité de vente</dt>
-            <dd id="product-modal-unit"></dd>
+
+        <div class="bg-slate-50 rounded-xl p-6 border border-slate-100">
+          <h3 class="font-bold text-sm text-slate-700 mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            RÉCAPITULATIF DE VOTRE SÉLECTION
+          </h3>
+          <ul id="order-confirmation-list" class="space-y-2 mb-4 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+            <!-- Items injected via JS -->
+          </ul>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-200">
+            <span class="font-bold text-slate-600">Total HT Estimé</span>
+            <span id="order-confirmation-total" class="font-extrabold text-xl text-primary"></span>
           </div>
-          <div class="modal-meta-item">
-            <dt>Ecopart applicable</dt>
-            <dd id="product-modal-ecotax"></dd>
+        </div>
+
+        <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+          <h3 class="font-bold text-blue-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            PROCHAINES ÉTAPES
+          </h3>
+          <div class="space-y-4">
+            <div class="flex gap-4">
+              <div
+                class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
+                1</div>
+              <div>
+                <p class="font-semibold text-slate-800">Réception du Devis</p>
+                <p class="text-sm text-slate-600">Vous allez recevoir un email contenant votre devis officiel.</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div
+                class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
+                2</div>
+              <div>
+                <p class="font-semibold text-slate-800">Signature Électronique</p>
+                <p class="text-sm text-slate-600">Cet email contient un <strong class="text-blue-700">lien
+                    sécurisé</strong> pour signer numériquement le document.</p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div
+                class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
+                3</div>
+              <div>
+                <p class="font-semibold text-slate-800">Validation de Commande</p>
+                <p class="text-sm text-slate-600">Votre commande sera définitivement validée <strong
+                    class="text-blue-700">uniquement après cette signature</strong>.</p>
+              </div>
+            </div>
           </div>
-          <div class="modal-meta-item" data-role="modal-meta-weight">
-            <dt>Poids unitaire</dt>
-            <dd id="product-modal-weight"></dd>
-          </div>
-          <div class="modal-meta-item">
-            <dt>Score Positiv'ID</dt>
-            <dd>
-              <span id="product-modal-score" class="score-badge" data-score="NR"></span>
-            </dd>
-          </div>
-        </dl>
-        <div class="modal-actions">
-          <a id="product-modal-link" class="hidden btn-primary" target="_blank" rel="noopener">Consulter la fiche</a>
-          <button id="product-modal-close" class="btn-secondary">Fermer</button>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-2">
+          <button id="order-confirmation-cancel" class="btn-secondary px-6">Retour</button>
+          <button id="order-confirmation-confirm" class="btn-prominent-success px-8 shadow-lg shadow-green-100">
+            Confirmer et Recevoir le Devis
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="siret-error-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="siret-error-title"
-    data-open="false">
-    <div class="modal-card siret-modal-card">
-      <div class="modal-body siret-modal-body">
-        <h2 id="siret-error-title" class="siret-modal-title">Client non identifié</h2>
-        <p id="siret-error-message" class="siret-modal-message"></p>
-        <p class="siret-modal-note">
-          Le numéro SIRET renseigné n'a pas été reconnu, veuillez réessayer ou remplir le formulaire de nouveau client
-          et nous
-          vous contacterons pour vous ouvrir un accès partenaire.
-        </p>
-        <div class="modal-actions siret-modal-actions">
-          <a id="siret-error-link" class="btn-primary" target="_blank" rel="noopener">Accéder au formulaire</a>
-          <button id="siret-error-close" type="button" class="btn-secondary">Fermer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="order-confirmation-modal" class="modal-backdrop" role="dialog" aria-modal="true"
-    aria-labelledby="order-confirmation-title" data-open="false">
-    <div class="modal-card order-modal-card">
-      <form id="order-confirmation-form" class="modal-body order-modal-body">
-        <h2 id="order-confirmation-title" class="order-modal-title">Confirmer la commande</h2>
-        <p class="order-modal-intro">
-          Merci de confirmer les informations de la personne qui passe commande. Vous pouvez les modifier avant l'envoi.
-        </p>
-        <div class="order-modal-grid">
-          <label class="order-modal-field">
-            <span>Nom</span>
-            <input id="order-lastname" name="lastname" type="text" autocomplete="family-name" />
-          </label>
-          <label class="order-modal-field">
-            <span>Prénom</span>
-            <input id="order-firstname" name="firstname" type="text" autocomplete="given-name" />
-          </label>
-          <label class="order-modal-field order-modal-field--full">
-            <span>Adresse e-mail *</span>
-            <input id="order-email" name="email" type="email" autocomplete="email" required
-              placeholder="nom@exemple.com" />
-          </label>
-          <label class="order-modal-field order-modal-field--full">
-            <span>Téléphone</span>
-            <input id="order-phone" name="phone" type="tel" autocomplete="tel" placeholder="Ex. 0601020304" />
-          </label>
-        </div>
-        <label class="order-modal-checkbox">
-          <input id="order-copy" name="copy" type="checkbox" checked />
-          <span>Je souhaite recevoir une copie de la demande</span>
-        </label>
-        <div class="modal-actions order-modal-actions">
-          <button id="order-cancel" type="button" class="btn-secondary">Annuler</button>
-          <button type="submit" class="btn-primary">Confirmer l'envoi</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <section id="client-form-placeholder" class="client-form-placeholder" aria-live="polite" data-open="false">
-    <div class="client-form-placeholder__content">
-      <h2>Formulaire client</h2>
-      <p>
-        Le client n'a pas été reconnu. Vous pouvez
-        <a href="https://www.idgroup-france.com/bao/NouveauClient.html" target="_blank" rel="noopener">vous enregistrer
-          comme nouveau client</a>
-        pour accéder à nos services.
-      </p>
-    </div>
-  </section>
-
-  <div id="webhook-panel" class="webhook-panel" role="status" aria-live="assertive" data-open="false">
-    <div class="webhook-panel__header">
-      <p class="webhook-panel__title">Informations webhook</p>
-      <button id="webhook-panel-close" type="button" class="webhook-panel__close" aria-label="Fermer">×</button>
-    </div>
-    <div id="webhook-panel-content" class="webhook-panel__content"></div>
-  </div>
-
-  <div id="global-loader" class="loader-backdrop" role="status" aria-live="assertive" hidden>
-    <div class="loader-card">
-      <div class="loader-hourglass" aria-hidden="true"></div>
-      <p id="global-loader-message">Préparation en cours…</p>
-    </div>
-  </div>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <p class="text-lg font-semibold text-white">ID GROUP</p>
-        <p class="mt-1 text-sm text-slate-300">
-          SASU au capital de 1&nbsp;000&nbsp;000&nbsp;€ • RCS Chambéry 403&nbsp;401&nbsp;854 • SIRET
-          403&nbsp;401&nbsp;854&nbsp;00035
-        </p>
-      </div>
-      <div class="footer-meta">
-        <span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M12 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-          </svg>
-          ALPESPACE-FRANCIN • 47 Voie Saint-Exupéry • 73800 Porte de Savoie — France
-        </span>
-        <span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M21.75 7.5 12 12.75 2.25 7.5m19.5 0v9a2.25 2.25 0 0 1-2.25 2.25h-15A2.25 2.25 0 0 1 2.25 16.5v-9a2.25 2.25 0 0 1 2.25-2.25h15A2.25 2.25 0 0 1 21.75 7.5Z" />
-          </svg>
-          Tél. : 00&nbsp;33&nbsp;4&nbsp;79&nbsp;84&nbsp;36&nbsp;06 • Fax :
-          00&nbsp;33&nbsp;4&nbsp;79&nbsp;84&nbsp;36&nbsp;10 • ids@ids-france.net
-        </span>
-        <span>
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M2.25 6.75c0 8.284 6.716 15 15 15H19.5a1.5 1.5 0 0 0 1.5-1.5v-2.25a1.5 1.5 0 0 0-1.282-1.482l-3.986-.665a1.5 1.5 0 0 0-1.516.757l-.97 1.692a11.25 11.25 0 0 1-5.368-5.368l1.692-.97a1.5 1.5 0 0 0 .757-1.516l-.665-3.986A1.5 1.5 0 0 0 8.999 3h-2.25a1.5 1.5 0 0 0-1.5 1.5V6.75Z" />
-          </svg>
-          Tél. : 00&nbsp;33&nbsp;4&nbsp;79&nbsp;84&nbsp;14&nbsp;18 • Fax :
-          00&nbsp;33&nbsp;4&nbsp;79&nbsp;84&nbsp;14&nbsp;19 • idmat@id-mat.com
-        </span>
-      </div>
-      <p class="text-xs text-slate-500">© <span id="current-year"></span> ID GROUP — Tous droits réservés.</p>
-    </div>
+  <footer id="site-footer" class="site-footer hidden">
+    <!-- Footer content if needed -->
   </footer>
+
 </body>
 
 </html>

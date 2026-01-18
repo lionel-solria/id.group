@@ -24,11 +24,10 @@ body {
   justify-content: space-between;
   gap: 1.5rem;
   padding: 0 4%;
-  background: var(--nav-surface);
+  background: #ffffff; /* Fond blanc uni */
   color: var(--nav-text);
-  backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--nav-border);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* Ombre légère moderne */
   z-index: 1000;
   font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
@@ -48,63 +47,14 @@ body {
 }
 
 .nav-brand img {
-  height: 46px;
+  height: 60px; /* Taille augmentée significativement */
   width: auto;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
+  /* Suppression de l'ombre portée pour un look plus plat/moderne si désiré, ou conservation pour impact */
+  /* filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35)); */
 }
 
-.brand-tooltip {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 10px);
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 1rem;
-  align-items: center;
-  background: linear-gradient(160deg, rgba(5, 8, 14, 0.94), rgba(5, 8, 14, 0.82));
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.35);
-  border-radius: 14px;
-  color: #f7f8fb;
-  padding: 1.05rem 1.1rem;
-  min-width: 320px;
-  max-width: 420px;
-  opacity: 0;
-  transform: translateY(-8px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
-  z-index: 10;
-  backdrop-filter: blur(4px);
-  text-decoration: none;
-}
+/* Tooltip styles removed as requested */
 
-.brand-tooltip__image {
-  width: 100%;
-  height: 112px;
-  border-radius: 10px;
-  object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.3);
-}
-
-.brand-tooltip__heading {
-  margin: 0;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-}
-
-.brand-tooltip__address {
-  margin: 0.25rem 0 0;
-  color: rgba(247, 248, 251, 0.82);
-  font-size: 0.9rem;
-  line-height: 1.4;
-}
-
-.nav-brand:hover .brand-tooltip,
-.nav-brand:focus-visible .brand-tooltip {
-  opacity: 1;
-  transform: translateY(0);
-}
 
 .nav-links {
   display: flex;

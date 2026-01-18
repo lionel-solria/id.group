@@ -15,59 +15,61 @@
       --id-red: #e41e28;
       --text-dark: #101828;
       --text-muted: #475467;
+      --bg-gray: #f8fafc;
     }
 
     body {
       font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
       background: #ffffff;
       color: var(--text-dark);
+      padding-top: var(--nav-height);
     }
 
-    .page-wrapper {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 6rem 1.5rem 4rem;
-      display: grid;
-      gap: 3rem;
-    }
-
-    .page-header {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .page-header p {
-      color: var(--text-muted);
-      line-height: 1.7;
-    }
-
-    .croquis-block {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 2rem;
+    /* Section Styling */
+    section {
+      padding: clamp(4rem, 8vw, 6rem) 1.5rem;
+      min-height: 80vh;
+      display: flex;
       align-items: center;
-      background: #ffffff;
-      border-radius: 24px;
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
-      padding: 2rem;
     }
 
-    .croquis-block img {
+    section:nth-of-type(odd) {
+      background-color: #ffffff;
+    }
+
+    section:nth-of-type(even) {
+      background-color: var(--bg-gray);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
       width: 100%;
-      border-radius: 16px;
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      background: #ffffff;
     }
 
-    .croquis-block h2 {
-      margin: 0 0 0.6rem;
+    .section-header {
+      max-width: 800px;
+      margin-bottom: 3rem;
     }
 
-    .croquis-block p {
-      margin: 0 0 0.8rem;
+    h1 {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      margin-bottom: 1.5rem;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3vw, 2.5rem);
+      margin-bottom: 1rem;
+      color: var(--text-dark);
+    }
+
+    p {
       color: var(--text-muted);
-      line-height: 1.6;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin-bottom: 2rem;
     }
 
     .pill {
@@ -83,6 +85,97 @@
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.2em;
+      margin-bottom: 1.5rem;
+    }
+
+    .positiv-id-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .croquis-img {
+      width: 100%;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    ul.check-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 1.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    ul.check-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    @media (max-width: 900px) {
+      .positiv-id-block {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Footer adjustments (Same as others) */
+    .site-footer-new {
+      background: #f8f9fa;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 4rem 5%;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto 3rem;
+    }
+
+    .footer-col h4 {
+      font-size: 1.1rem;
+      margin-bottom: 1.2rem;
+      color: var(--text-dark);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 0.8rem;
+    }
+
+    .footer-col a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover {
+      color: var(--id-red);
+    }
+
+    .footer-legal {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
     }
   </style>
 </head>
@@ -92,89 +185,113 @@
     <a class="nav-brand" href="index.html">
       <img src="logos/ID GROUP.png" alt="ID GROUP">
       <span>ID GROUP</span>
-      <span class="brand-tooltip" aria-hidden="true">
-        <img src="images/batiment73.png" alt="" class="brand-tooltip__image">
-        <span>
-          <p class="brand-tooltip__heading">ID GROUP</p>
-          <p class="brand-tooltip__address">Alpespace<br>47 Rue St Exupéry, 73800 Porte-de-Savoie</p>
-        </span>
-      </span>
     </a>
     <nav class="nav-links" aria-label="Navigation principale">
-      <a href="index.html">Accueil</a>
-      <a href="index.html#das">Nos DAS</a>
       <a href="groupe.html">Le Groupe</a>
+      <a href="index.html#activities">Activités</a>
       <a href="engagements.html">Engagements</a>
       <a href="actualites.html">Actualités</a>
       <a href="contact.html">Contact</a>
     </nav>
     <div class="nav-actions">
-      <button class="icon-btn icon-only" type="button" data-debug-toggle title="Mode debug" aria-pressed="false"
-        aria-label="Activer le mode debug">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="m8 2 1.88 1.88" />
-          <path d="M14.12 3.88 16 2" />
-          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
-          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
-          <path d="M12 20v-9" />
-          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
-          <path d="M6 13H2" />
-          <path d="m3 21 3-3" />
-          <path d="M20.97 5c0 2.1-1.6 3.8-3.53 4" />
-          <path d="M22 13h-4" />
-          <path d="m21 21-3-3" />
-        </svg>
+      <button class="icon-btn" type="button" title="Langue" style="font-weight: 600; font-size: 0.9rem;">
+        🇫🇷 | 🇬🇧
       </button>
-      <button class="icon-btn icon-only" type="button" title="Langue" aria-label="Changer de langue">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 2a14.5 14.5 0 0 0 0 20" />
-          <path d="M12 2a14.5 14.5 0 0 1 0 20" />
-          <path d="M2 12h20" />
-        </svg>
-      </button>
-      <a class="icon-btn" href="selogger.html" title="Connexion au portail client">
+      <a class="icon-btn primary" href="selogger.html" target="_blank">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21c0-4-3.6-7-8-7s-8 3-8 7" />
           <circle cx="12" cy="7" r="4" />
         </svg>
-        <span>Portail client</span>
-      </a>
-      <a class="icon-btn primary" href="contact.html" title="Prendre contact">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect width="20" height="16" x="2" y="4" rx="2" />
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-        </svg>
-        <span>Contact</span>
+        <span>Se connecter</span>
       </a>
     </div>
   </header>
-  <main class="page-wrapper">
-    <div class="page-header">
-      <span class="pill">Nos engagements</span>
-      <h1>Positiv'ID : agir durablement, concrètement.</h1>
-      <p>Nos engagements reposent sur une industrie responsable, la proximité avec nos équipes et la capacité à mesurer
-        nos impacts. Sur cette page, le blanc met en valeur les traits fins des croquis, symboles d'un travail précis et
-        respectueux du vivant.</p>
-    </div>
 
-    <section class="croquis-block">
-      <div>
-        <h2>Une démarche claire et mesurable.</h2>
-        <p>Nous intégrons des indicateurs concrets pour suivre nos progrès : durabilité des produits, conditions de
-          travail, confort animal et réduction des impacts environnementaux.</p>
-        <p>Les visuels de type croquis architectural traduisent cette rigueur : des lignes sobres, un fond blanc et une
-          lecture immédiate des engagements que nous portons.</p>
+  <main>
+    <!-- Introduction Section -->
+    <section>
+      <div class="container">
+        <div class="section-header">
+          <span class="pill">Nos Engagements</span>
+          <h1>Une industrie responsable,<br>une conscience en action.</h1>
+          <p>Chez ID GROUP, nous croyons qu'une entreprise durable se construit sur la preuve, la mesure et le respect.
+            Notre démarche RSE n'est pas un concept abstrait, mais une réalité quotidienne qui guide nos processus
+            industriels et humains.</p>
+        </div>
       </div>
-      <img src="images/PlanCroquis.jpg" alt="Croquis architectural sur fond blanc">
+    </section>
+
+    <!-- Positiv'ID Section -->
+    <section id="positiv-id">
+      <div class="container">
+        <div class="positiv-id-block">
+          <div>
+            <span class="pill">Positiv'ID</span>
+            <h2>Une démarche mesurable pour des impacts réels</h2>
+            <p>Notre programme "Positiv'ID" concrétise notre volonté d'agir. Il regroupe l'ensemble de nos actions
+              visant à réduire notre empreinte écologique, à valoriser l'humain et à garantir une production éthique.
+            </p>
+            <p>Nous mesurons nos progrès pour transformer nos ambitions en résultats tangibles, de la sélection des
+              matières premières au bien-être de nos équipes.</p>
+
+            <ul class="check-list">
+              <li><span style="color:var(--id-red)">✓</span> Industrie Responsable et Durable</li>
+              <li><span style="color:var(--id-red)">✓</span> Proximité et Circuits Courts</li>
+              <li><span style="color:var(--id-red)">✓</span> Mesure d'Impacts (ACV)</li>
+              <li><span style="color:var(--id-red)">✓</span> Bien-être au travail</li>
+            </ul>
+          </div>
+          <div>
+            <img src="images/PlanCroquis.jpg" alt="Croquis architectural symbolisant la précision" class="croquis-img">
+            <p style="font-size: 0.9rem; text-align: center; margin-top: 1rem; font-style: italic;">Précision, rigueur
+              et respect du vivant.</p>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
+
+  <footer class="site-footer-new">
+    <div class="footer-grid">
+      <div class="footer-col" style="flex: 1.5;">
+        <img src="logos/ID GROUP.png" alt="ID GROUP" style="height: 50px; margin-bottom: 1rem;">
+        <p style="color: var(--text-muted); line-height: 1.6;">Nous transformons les espaces de vie et de travail en
+          lieux sûrs, propres, accueillants et personnalisés.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="groupe.html">Le Groupe</a></li>
+          <li><a href="index.html#activities">Activités</a></li>
+          <li><a href="engagements.html">Engagements</a></li>
+          <li><a href="actualites.html">Actualités</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Nos Activités</h4>
+        <ul>
+          <li><a href="home.html">ID HOME</a></li>
+          <li><a href="pro.html">ID PRO</a></li>
+          <li><a href="agri.html">ID AGRI</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p style="color: var(--text-muted); line-height: 1.6;">Alpespace<br>47 Rue St Exupéry<br>73800 Porte-de-Savoie
+        </p>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <div>© 2024 ID Group · Tous droits réservés</div>
+      <div>
+        <a href="#">Mentions Légales</a> | <a href="#">Politique de Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
   <script src="scripts/global.js"></script>
-  <script defer src="picocms.js"></script>
 </body>
 
 </html>

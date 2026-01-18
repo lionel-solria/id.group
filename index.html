@@ -334,31 +334,165 @@
         transform: none;
       }
     }
+
+    /* New Card Styles */
+    .das-card-new {
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .das-card-new:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .das-image {
+      height: 240px;
+      width: 100%;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .das-card-body {
+      padding: 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .das-card-top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .das-card-logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .das-card-logo {
+      height: 40px;
+      width: auto;
+    }
+
+    .das-name {
+      font-weight: 700;
+      color: #333;
+      letter-spacing: 0.1em;
+      font-size: 1rem;
+    }
+
+    .das-card-body h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.8rem;
+      margin-top: 0;
+      color: var(--text-dark);
+      line-height: 1.3;
+    }
+
+    .das-card-body p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .das-cta-container {
+      margin-top: auto;
+    }
+
+    /* New Footer Styles */
+    .site-footer-new {
+      background: #f8f9fa;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 4rem 5%;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto 3rem;
+    }
+
+    .footer-col h4 {
+      font-size: 1.1rem;
+      margin-bottom: 1.2rem;
+      color: var(--text-dark);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 0.8rem;
+    }
+
+    .footer-col a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover {
+      color: var(--id-red);
+    }
+
+    .footer-legal {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 
 <body class="home">
-  <header class="global-nav nav-transparent" role="banner" data-debug-label="Div menu haut">
+  <header class="global-nav" role="banner" data-debug-label="Div menu haut">
     <a class="nav-brand" href="index.html" data-debug-label="Div logo ID GROUP">
       <img src="logos/ID GROUP.png" alt="ID GROUP">
       <span>ID GROUP</span>
-      <span class="brand-tooltip" aria-hidden="true">
-        <img src="images/batiment73.png" alt="" class="brand-tooltip__image">
-        <span>
-          <p class="brand-tooltip__heading">ID GROUP</p>
-          <p class="brand-tooltip__address">Alpespace<br>47 Rue St Exupéry, 73800 Porte-de-Savoie</p>
-        </span>
-      </span>
     </a>
     <nav class="nav-links" aria-label="Navigation principale" data-debug-label="Navigation principale">
-      <a href="index.html" data-debug-label="Lien Accueil">Accueil</a>
-      <a href="#das" data-debug-label="Lien DAS">Nos DAS</a>
-      <a href="groupe.html" data-debug-label="Lien Groupe">Le Groupe</a>
+      <a href="groupe.html" data-debug-label="Lien Le Groupe">Le Groupe</a>
+      <a href="#activities" data-debug-label="Lien Activités">Activités</a>
       <a href="engagements.html" data-debug-label="Lien Engagements">Engagements</a>
       <a href="actualites.html" data-debug-label="Lien Actualités">Actualités</a>
       <a href="contact.html" data-debug-label="Lien Contact">Contact</a>
     </nav>
     <div class="nav-actions">
+      <!-- Language Selector -->
+      <button class="icon-btn" type="button" title="Langue" aria-label="Changer de langue"
+        style="font-weight: 600; font-size: 0.9rem;">
+        🇫🇷 | 🇬🇧
+      </button>
+
+      <!-- Debug Button (kept for dev utility) -->
       <button class="icon-btn icon-only" type="button" data-debug-toggle title="Mode debug" aria-pressed="false"
         aria-label="Activer le mode debug">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -376,43 +510,15 @@
           <path d="m21 21-3-3" />
         </svg>
       </button>
-      <button class="icon-btn icon-only" type="button" title="Langue" aria-label="Changer de langue">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 2a14.5 14.5 0 0 0 0 20" />
-          <path d="M12 2a14.5 14.5 0 0 1 0 20" />
-          <path d="M2 12h20" />
-        </svg>
-      </button>
-      <a class="icon-btn" href="selogger.html" title="Connexion au portail client" target="_blank"
+
+      <a class="icon-btn primary" href="selogger.html" title="Connexion au portail client" target="_blank"
         rel="noopener noreferrer">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21c0-4-3.6-7-8-7s-8 3-8 7" />
           <circle cx="12" cy="7" r="4" />
         </svg>
-        <span>Portail client</span>
-      </a>
-      <a class="icon-btn" href="#" title="Espace Client / Outils">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <line x1="21" y1="9" x2="14" y2="9" />
-          <line x1="10" y1="9" x2="3" y2="9" />
-          <line x1="21" y1="15" x2="12" y2="15" />
-          <line x1="8" y1="15" x2="3" y2="15" />
-          <line x1="14" y1="7" x2="14" y2="11" />
-          <line x1="8" y1="13" x2="8" y2="17" />
-        </svg>
-        <span>Outils</span>
-      </a>
-      <a class="icon-btn primary" href="contact.html" title="Prendre contact">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect width="20" height="16" x="2" y="4" rx="2" />
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-        </svg>
-        <span>Contact</span>
+        <span>Se connecter</span>
       </a>
     </div>
   </header>
@@ -421,77 +527,136 @@
       <video class="hero-video" autoplay muted loop playsinline>
         <source src="images/fond.mp4" type="video/mp4">
       </video>
-      <div class="hero-content reveal-on-scroll" data-debug-label="Bloc texte hero">
-        <div class="eyebrow">Mission du groupe</div>
-        <h1>Innover pour protéger les lieux, les équipes et les élevages.</h1>
-        <p>Nous concevons des solutions qui améliorent durablement les espaces de vie, les environnements professionnels
-          et les élevages. Une mission claire, portée par un groupe industriel engagé et proche du terrain.</p>
+      <div class="hero-content reveal-on-scroll" data-debug-label="Bloc texte hero" style="text-align: center;">
+        <!-- Centered for validation as per spec option 1 -->
+        <div class="eyebrow" style="margin-bottom: 0.5rem; font-size: 0.9rem;">Notre mission</div>
+        <h1 style="max-width: 100%;">Nous transformons les espaces de vie et de travail en lieux sûrs, propres,
+          accueillants et personnalisés.
+        </h1>
+        <a class="icon-btn primary-light" href="groupe.html#mission"
+          style="margin-top: 1.5rem; justify-content: center; display: inline-flex;">En savoir plus</a>
       </div>
-      <a class="scroll-hint" href="#das" aria-label="Aller à la section Nos DAS">
+      <a class="scroll-hint" href="#activities" aria-label="Aller à la section Nos Activités">
         <span class="scroll-icon" aria-hidden="true"></span>
-        Défiler
+        <!-- Text removed as requested -->
       </a>
     </section>
 
-    <section class="das-section" id="das" data-debug-label="Section DAS">
+    <section class="das-section" id="activities" data-debug-label="Section Activités"
+      style="background-color: #f7f9fc;"> <!-- Tested darker background -->
       <div class="das-content">
         <div class="das-header">
-          <h2>Notre univers</h2>
-          <p>Des univers clairs, réalistes et ancrés dans les usages pour accompagner chaque métier.</p>
+          <h2>Nos activités</h2>
+          <p>Découvrez nos solutions pour les particuliers et les professionnels.</p>
         </div>
         <div class="das-grid">
-          <a class="das-card" href="home.html" style="background-image: url('images/ImageIDHome.jpg');">
-            <div class="das-card-content">
-              <span class="das-card-meta">
+          <!-- ID HOME Cards -->
+          <article class="das-card-new">
+            <div class="das-image" style="background-image: url('images/ImageIDHome.jpg');"></div>
+            <div class="das-card-body">
+              <div class="das-card-top-accent" style="background-color: #e41e28;"></div> <!-- Color for ID HOME -->
+              <div class="das-card-logo-container">
                 <img class="das-card-logo" src="logos/ID HOME.png" alt="Logo ID HOME">
-                ID HOME
-              </span>
+                <span class="das-name">ID HOME</span>
+              </div>
               <h3>Habitat &amp; Espaces de vie</h3>
-              <p>Des solutions esthétiques et protectrices pour des intérieurs accueillants.</p>
+              <p>Tapis d’entrée absorbants, grattants, multi-usages et décoratifs, à destination du grand public.</p>
+              <div class="das-cta-container">
+                <a href="home.html" class="icon-btn">En savoir plus</a>
+              </div>
             </div>
-          </a>
-          <a class="das-card" href="pro.html" style="background-image: url('images/ImageIDPro.jpg');">
-            <div class="das-card-content">
-              <span class="das-card-meta">
+          </article>
+
+          <!-- ID PRO Cards -->
+          <article class="das-card-new">
+            <div class="das-image" style="background-image: url('images/ImageIDPro.jpg');"></div>
+            <div class="das-card-body">
+              <div class="das-card-top-accent" style="background-color: #005BBB;"></div> <!-- Color for ID PRO -->
+              <div class="das-card-logo-container">
                 <img class="das-card-logo" src="logos/ID PRO.png" alt="Logo ID PRO">
-                ID PRO
-              </span>
-              <h3>Protection, Hygiène &amp; Sécurité</h3>
-              <p>Des équipements fiables pour les environnements professionnels exigeants.</p>
+                <span class="das-name">ID PRO</span>
+              </div>
+              <h3>Protection Hygiène &amp; sécurité</h3>
+              <p>Revêtements de sols techniques et innovants conformes aux exigences et normes des bâtiments,
+                collectivités et industries.</p>
+              <div class="das-cta-container">
+                <a href="pro.html" class="icon-btn">En savoir plus</a>
+              </div>
             </div>
-          </a>
-          <a class="das-card" href="agri.html" style="background-image: url('images/ImageIDAgri.jpg');">
-            <div class="das-card-content">
-              <span class="das-card-meta">
+          </article>
+
+          <!-- ID AGRI Cards -->
+          <article class="das-card-new">
+            <div class="das-image" style="background-image: url('images/ImageIDAgri.jpg');"></div>
+            <div class="das-card-body">
+              <div class="das-card-top-accent" style="background-color: #2E8B57;"></div> <!-- Color for ID AGRI -->
+              <div class="das-card-logo-container">
                 <img class="das-card-logo" src="logos/ID AGRI.png" alt="Logo ID AGRI">
-                ID AGRI
-              </span>
-              <h3>Élevage &amp; Bien-être animal</h3>
-              <p>Des produits pensés pour le confort des animaux et la sécurité des équipes.</p>
+                <span class="das-name">ID AGRI</span>
+              </div>
+              <h3>Elevage et bien-être animal</h3>
+              <p>Des matelas de logette et revêtements de sol durables pensés pour le confort et la sécurité des animaux
+                d’élevage.</p>
+              <div class="das-cta-container">
+                <a href="agri.html" class="icon-btn">En savoir plus</a>
+              </div>
             </div>
-          </a>
+          </article>
+
         </div>
       </div>
     </section>
   </main>
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div><strong>ID GROUP</strong> · Solutions durables pour tous vos espaces.</div>
+  <footer class="site-footer-new">
+    <div class="footer-grid">
+      <div class="footer-col" style="flex: 1.5;">
+        <img src="logos/ID GROUP.png" alt="ID GROUP" style="height: 50px; margin-bottom: 1rem;">
+        <p style="color: var(--text-muted); line-height: 1.6;">Nous transformons les espaces de vie et de travail en
+          lieux sûrs, propres, accueillants et personnalisés.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="groupe.html">Le Groupe</a></li>
+          <li><a href="#activities">Activités</a></li>
+          <li><a href="engagements.html">Engagements</a></li>
+          <li><a href="actualites.html">Actualités</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Nos Activités</h4>
+        <ul>
+          <li><a href="home.html">ID HOME</a></li>
+          <li><a href="pro.html">ID PRO</a></li>
+          <li><a href="agri.html">ID AGRI</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p style="color: var(--text-muted); line-height: 1.6;">Alpespace<br>47 Rue St Exupéry<br>73800 Porte-de-Savoie
+        </p>
+      </div>
+    </div>
+    <div class="footer-legal">
       <div>© 2024 ID Group · Tous droits réservés</div>
+      <div>
+        <a href="#">Mentions Légales</a> | <a href="#">Politique de Confidentialité</a>
+      </div>
     </div>
   </footer>
 
   <script src="scripts/global.js"></script>
   <script>
     const heroSection = document.getElementById('intro');
-    const dasSection = document.getElementById('das');
+    const activitiesSection = document.getElementById('activities'); // Updated ID
     const navBar = document.querySelector('.global-nav');
     const heroContent = document.querySelector('.hero-content.reveal-on-scroll');
 
-    if (heroSection && dasSection) {
+    if (heroSection && activitiesSection) {
       heroSection.addEventListener('wheel', (event) => {
         if (event.deltaY > 0) {
-          dasSection.scrollIntoView({ behavior: 'smooth' });
+          activitiesSection.scrollIntoView({ behavior: 'smooth' });
         }
       }, { passive: true });
     }

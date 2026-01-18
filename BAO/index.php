@@ -28,28 +28,44 @@ if (empty($fullName)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Boite à Outils Client IDéoClic - ID GROUP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../styles/global.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap');
-
-        /* Typographie Avenir Custom */
-        @font-face {
-            font-family: 'Avenir Next';
-            src: local('Avenir Next'), local('Avenir');
-            font-weight: 400;
-        }
-
-        .font-avenir {
-            font-family: 'Avenir Next', 'Avenir', 'Segoe UI', sans-serif;
+        :root {
+            --id-red: #e41e28;
+            --id-navy: #101828;
+            --text-dark: #101828;
+            --text-muted: #475467;
         }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: #f1f5f9;
+            font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: var(--text-dark);
             overflow-x: hidden;
             min-height: 100vh;
-            /* Empêcher le pull-to-refresh sur mobile pour faciliter le swipe */
             overscroll-behavior-y: none;
+        }
+
+        /* Access Badge */
+        .access-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--id-navy);
+            font-weight: 800;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            z-index: 50;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            font-family: monospace;
         }
 
         /* --- BACKGROUND DECORATION --- */
@@ -332,70 +348,111 @@ if (empty($fullName)) {
 </head>
 
 <body class="antialiased text-slate-800 flex flex-col justify-between min-h-screen overflow-hidden-x">
-    <?php
-    // Affichage debug (toujours actif si demandé précédemment)
-    if (!empty($_POST)) {
-        echo '<div style="position: fixed; top: 10px; left: 10px; z-index: 9999; background: white; padding: 10px; border: 1px solid red; max-width: 300px; max-height: 200px; overflow: auto; opacity: 0.9; font-size: 10px; font-family: monospace; box-shadow: 0 0 10px rgba(0,0,0,0.5);">';
-        echo '<h3 style="margin: 0 0 5px 0; font-weight: bold; color: red;">DEBUG POST DATA</h3>';
-        echo '<pre>' . htmlspecialchars(print_r($_POST, true)) . '</pre>';
-        echo '</div>';
-    }
-    ?>
+    <!-- GLOBAL NAVIGATION HEADER -->
+    <nav
+        class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-md border-b border-gray-100 z-[100] h-20 shadow-sm transition-all duration-300">
+        <div class="h-full max-w-[1900px] mx-auto px-6 flex items-center justify-between">
+            <!-- Brand / Logo -->
+            <a href="../index.html" class="flex items-center gap-3 group">
+                <img src="../logos/ID GROUP.png" alt="ID GROUP" class="h-10 w-auto object-contain">
+                <div class="flex flex-col">
+                    <span
+                        class="font-black text-xl tracking-tighter text-slate-900 group-hover:text-[#de0c1a] transition-colors leading-none font-avenir">IDéoClic</span>
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] leading-none mt-1">Boite
+                        à
+                        Outils</span>
+                </div>
+            </a>
+
+            <!-- Right Side: User & Actions -->
+            <div class="flex items-center gap-4 md:gap-8">
+                <!-- User Profile (Hidden on very small screens) -->
+                <div class="hidden md:flex flex-col items-end text-right">
+                    <span class="text-sm font-bold text-slate-900 leading-none font-avenir">
+                        <?php
+                        echo ($civility === 'mr' ? 'M.' : ($civility === 'mrs' ? 'Mme' : '')) . ' ' . htmlspecialchars($firstName) . ' ' . htmlspecialchars($lastName);
+                        ?>
+                    </span>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">
+                        <?php echo htmlspecialchars($nom); ?>
+                    </span>
+                </div>
+
+                <!-- Separator -->
+                <div class="h-8 w-px bg-slate-200 hidden md:block"></div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Debug Trigger -->
+                    <button onclick="document.getElementById('debugModal').classList.toggle('hidden')"
+                        class="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-[#de0c1a] transition-all"
+                        title="Données de session">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                        </svg>
+                    </button>
+
+                    <!-- Logout Button -->
+                    <a href="../selogger.html"
+                        class="flex items-center justify-center px-5 py-2.5 bg-[#1b2230] hover:bg-[#de0c1a] text-white text-[10px] font-bold uppercase tracking-widest rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- DEBUG MODAL (Hidden by default) -->
+    <div id="debugModal"
+        class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#de0c1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    SESSION & POST DEBUGGER
+                </h3>
+                <button onclick="document.getElementById('debugModal').classList.add('hidden')"
+                    class="p-2 hover:bg-slate-200 rounded-lg text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-auto font-mono text-xs text-slate-600 space-y-4">
+                <div>
+                    <strong class="block text-[#de0c1a] mb-1">$_POST DATA (Incoming)</strong>
+                    <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                        <?php echo !empty($_POST) ? '<pre>' . htmlspecialchars(print_r($_POST, true)) . '</pre>' : '<span class="italic text-slate-400">Aucune donnée POST reçue lors de ce chargement.</span>'; ?>
+                    </div>
+                </div>
+                <div>
+                    <strong class="block text-[#de0c1a] mb-1">$_SESSION DATA (Current State)</strong>
+                    <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                        <pre><?php print_r($_SESSION); ?></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="bg-decoration"></div>
 
-    <main class="flex-grow flex flex-col justify-center py-4 relative">
+    <!-- Main Content with padding for fixed header -->
+    <main class="flex-grow flex flex-col justify-center py-4 pt-24 relative">
 
-        <!-- Header -->
-        <header
-            class="max-w-7xl mx-auto w-full px-6 mb-4 md:mb-8 flex flex-col md:flex-row justify-between items-center z-50 relative animate-deal delay-1">
-            <div class="text-center md:text-left mb-6 md:mb-0">
-                <h1 class="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter mb-1 font-avenir">
-                    Boite à Outils <span class="text-[#de0c1a]">IDéoClic</span>
-                </h1>
-                <p class="text-lg text-slate-500 font-medium hidden md:block">Sélectionnez votre carte</p>
-                <p
-                    class="text-sm text-slate-500 font-medium md:hidden swipe-guide mt-2 flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
-                    </svg>
-                    Scrollez pour choisir
-                    <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                    </svg>
-                    Swipez pour ouvrir
-                </p>
-            </div>
-
-            <div class="flex items-center gap-4">
-                <div class="text-right hidden md:block">
-                    <div class="text-sm font-bold text-slate-900 font-avenir">
-                        <?php echo htmlspecialchars($fullName); ?>
-                    </div>
-                    <?php if (!empty($nom)): ?>
-                        <div class="text-xs text-slate-500">
-                            <?php echo htmlspecialchars($nom); ?>
-                        </div>
-                    <?php endif; ?>
-                    <?php if (!empty($_SESSION['Cat'])): ?>
-                        <div class="text-[10px] text-[#de0c1a] font-bold">
-                            Cat: <?php echo htmlspecialchars($_SESSION['Cat']); ?> %
-                        </div>
-                    <?php endif; ?>
-                    <?php if (!empty($droit)): ?>
-                        <div class="text-[10px] text-slate-400">
-                            Droit: <?php echo htmlspecialchars($droit); ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                <!-- LOGO INTERACTIF IMAGE -->
-                <img id="interactive-logo" src="https://www.idgroup-france.com/signature/IDGROUP.png"
-                    alt="ID GROUP Logo"
-                    class="cursor-pointer h-12 md:h-16 w-auto object-contain hover:scale-110 transition-transform duration-300">
-            </div>
-        </header>
+        <!-- Title Section (Simplified) -->
+        <div class="text-center mb-10 animate-deal delay-1">
+            <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-2 font-avenir">
+                Bienvenue dans votre <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-[#de0c1a] to-orange-500">Espace
+                    IDéoClic</span>
+            </h1>
+            <p class="text-slate-500 font-medium">Sélectionnez une application pour commencer</p>
+        </div>
 
         <!-- THE DECK CONTAINER -->
         <div class="deck-container w-full max-w-[1900px] mx-auto md:flex md:flex-row md:justify-center md:items-center md:-space-x-32 px-4 pb-10"
@@ -404,6 +461,7 @@ if (empty($fullName)) {
             <!-- CARTE 1: Réclamation -->
             <a href="https://www.idgroup-france.com/bao/FicheReclamation.html" target="_blank"
                 class="card-item animate-deal delay-2 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">REC</div>
                 <img src="https://images.unsplash.com/photo-1534536281715-e28d76689b4d?auto=format&fit=crop&w=600&q=80"
                     alt="Téléphone et Service Client" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -432,6 +490,7 @@ if (empty($fullName)) {
             <!-- CARTE 2: Nouveau Client -->
             <a href="./NouveauClient.html" target="_blank"
                 class="card-item animate-deal delay-3 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">NCL</div>
                 <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80"
                     alt="Bienvenue Partenaire Handshake" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -460,6 +519,7 @@ if (empty($fullName)) {
             <!-- CARTE 3: IDTAP -->
             <a href="./idtap/IDTAP.html" target="_blank"
                 class="card-item animate-deal delay-4 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">TAP</div>
                 <img src="https://images.unsplash.com/photo-1516455590571-18256e5bb9ff?auto=format&fit=crop&w=600&q=80"
                     alt="Entrée Magasin Tapis" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -488,6 +548,7 @@ if (empty($fullName)) {
             <!-- CARTE 4: Calepinage -->
             <a href="./idcal/index.html" target="_blank"
                 class="card-item animate-deal delay-5 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">CAL</div>
                 <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80"
                     alt="Rouleaux Tapis Technique Agricole" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -516,6 +577,7 @@ if (empty($fullName)) {
             <!-- CARTE 5: Atelier PDF -->
             <a href="./PDF/index.html" target="_blank"
                 class="card-item animate-deal delay-6 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">PDF</div>
                 <img src="https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=600&q=80"
                     alt="Documents PDF Papiers" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -544,6 +606,7 @@ if (empty($fullName)) {
             <!-- CARTE 6: Clic Mesure -->
             <a href="./MESURE/index.html" target="_blank"
                 class="card-item animate-deal delay-7 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">MES</div>
                 <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&w=600&q=80"
                     alt="Fosse à Tapis Sol Vide" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -572,6 +635,7 @@ if (empty($fullName)) {
             <!-- CARTE 7: Mon Deviseur -->
             <a href="./deviseur/index.php" target="_blank"
                 class="card-item animate-deal delay-8 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">DEV</div>
                 <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80"
                     alt="Calculatrice Devis Finance" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -600,6 +664,7 @@ if (empty($fullName)) {
             <!-- CARTE 8: Traducteur Technique -->
             <a href="./Trad/index.html" target="_blank"
                 class="card-item animate-deal delay-9 group relative w-full md:w-80 h-32 md:h-[460px] bg-white rounded-3xl border-white flex flex-col overflow-hidden mb-4 md:mb-0">
+                <div class="access-badge">TRD</div>
                 <img src="https://images.unsplash.com/photo-1543165796-5426273eaab3?auto=format&fit=crop&w=600&q=80"
                     alt="Dictionnaire et Traduction" class="card-bg-image">
                 <div class="card-overlay"></div>
@@ -629,6 +694,7 @@ if (empty($fullName)) {
             <!-- CARTE 9: Chatbot (Lock) -->
             <div
                 class="card-item animate-deal delay-10 group relative w-full md:w-80 h-32 md:h-[460px] bg-slate-100 rounded-3xl border-slate-200 flex flex-col overflow-hidden mb-4 md:mb-0 cursor-not-allowed opacity-90">
+                <div class="access-badge">BOT</div>
                 <img src="https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=600&q=80"
                     alt="Chantier Construction" class="card-bg-image grayscale opacity-40">
                 <div class="card-overlay bg-gradient-to-t from-slate-900 via-slate-500/50 to-transparent"></div>
@@ -657,6 +723,7 @@ if (empty($fullName)) {
             <!-- CARTE 10: Produit (Lock) -->
             <div
                 class="card-item animate-deal delay-11 group relative w-full md:w-80 h-32 md:h-[460px] bg-slate-100 rounded-3xl border-slate-200 flex flex-col overflow-hidden mb-4 md:mb-0 cursor-not-allowed opacity-90">
+                <div class="access-badge">PRD</div>
                 <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=600&q=80"
                     alt="Chantier Bâtiment" class="card-bg-image grayscale opacity-40">
                 <div class="card-overlay bg-gradient-to-t from-slate-900 via-slate-500/50 to-transparent"></div>
@@ -819,7 +886,7 @@ if (empty($fullName)) {
                     }
                 });
             });
-    });
+        });
     </script>
 
 </body>

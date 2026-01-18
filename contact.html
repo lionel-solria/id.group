@@ -4,181 +4,180 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ID GROUP - Page</title>
+  <title>ID GROUP - Contact</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/global.css">
   <link rel="stylesheet" href="picocms.css">
+  <!-- Keeping Tailwind for existing body styles compatibility if desired, 
+       but overriding for global elements -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       --id-red: #e41e28;
-      --id-red-cta: #de0c1a;
-      --id-gray-dark: #1b2230;
-      --id-gray-neutral: #ededed;
+      --text-dark: #101828;
+      --text-muted: #475467;
+      --bg-gray: #f8fafc;
     }
 
     body {
-      font-family: 'Avenir', 'Nunito', sans-serif;
-      background-color: var(--id-gray-neutral);
-      color: var(--id-gray-dark);
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #ffffff;
+      color: var(--text-dark);
+      padding-top: var(--nav-height);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
 
-    a,
-    button {
-      transition: transform 0.25s ease, box-shadow 0.25s ease,
-        background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease,
-        border-color 0.25s ease;
+    /* Resetting some Tailwind defaults for our Global Nav/Footer if conflicts arise */
+    .global-nav a {
+      text-decoration: none;
     }
 
-    a:hover,
-    button:hover {
-      transform: translateY(-2px);
+    /* Footer adjustments */
+    .site-footer-new {
+      background: #f8f9fa;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 4rem 5%;
+      margin-top: auto;
     }
 
-    a:active,
-    button:active {
-      transform: translateY(0);
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto 3rem;
     }
 
-    .nav-link {
-      position: relative;
-      padding: 0.85rem 0.85rem;
-      border-radius: 999px;
-      color: #1b2230;
+    .footer-col h4 {
+      font-size: 1.1rem;
+      margin-bottom: 1.2rem;
+      color: var(--text-dark);
       font-weight: 700;
-      transition: color 0.3s ease, background 0.3s ease, transform 0.2s ease;
     }
 
-    .nav-link::after {
-      content: "";
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 6px;
-      height: 3px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #e41e28, #de0c1a);
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+    .footer-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
     }
 
-    .nav-link:hover {
-      color: #e41e28;
-      background: rgba(228, 30, 40, 0.08);
-      transform: translateY(-1px);
+    .footer-col ul li {
+      margin-bottom: 0.8rem;
     }
 
-    .nav-link:hover::after {
-      opacity: 1;
-      transform: translateY(0);
+    .footer-col a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
     }
 
-    .nav-link:focus-visible {
-      outline: 2px solid rgba(228, 30, 40, 0.45);
-      outline-offset: 6px;
+    .footer-col a:hover {
+      color: var(--id-red);
     }
 
-    .logo-link img {
-      transition: transform 0.25s ease;
-    }
-
-    .logo-link:hover img,
-    .logo-link:focus-visible img {
-      transform: scale(1.06);
+    .footer-legal {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
     }
   </style>
 </head>
 
-<body class="min-h-screen bg-[var(--id-gray-neutral)] text-[var(--id-gray-dark)] antialiased">
+<body>
   <header class="global-nav" role="banner">
     <a class="nav-brand" href="index.html">
       <img src="logos/ID GROUP.png" alt="ID GROUP">
       <span>ID GROUP</span>
-      <span class="brand-tooltip" aria-hidden="true">
-        <img src="images/batiment73.png" alt="" class="brand-tooltip__image">
-        <span>
-          <p class="brand-tooltip__heading">ID GROUP</p>
-          <p class="brand-tooltip__address">73 rue du Bâtiment<br>Siège de la société</p>
-        </span>
-      </span>
     </a>
     <nav class="nav-links" aria-label="Navigation principale">
-      <a href="index.html">Accueil</a>
-      <a href="index.html#das">Nos DAS</a>
       <a href="groupe.html">Le Groupe</a>
+      <a href="index.html#activities">Activités</a>
       <a href="engagements.html">Engagements</a>
       <a href="actualites.html">Actualités</a>
       <a href="contact.html">Contact</a>
     </nav>
     <div class="nav-actions">
-      <button class="icon-btn icon-only" type="button" data-debug-toggle title="Mode debug" aria-pressed="false"
-        aria-label="Activer le mode debug">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="m8 2 1.88 1.88" />
-          <path d="M14.12 3.88 16 2" />
-          <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
-          <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
-          <path d="M12 20v-9" />
-          <path d="M6.53 9C4.6 8.8 3 7.1 3 5" />
-          <path d="M6 13H2" />
-          <path d="m3 21 3-3" />
-          <path d="M20.97 5c0 2.1-1.6 3.8-3.53 4" />
-          <path d="M22 13h-4" />
-          <path d="m21 21-3-3" />
-        </svg>
+      <button class="icon-btn" type="button" title="Langue" style="font-weight: 600; font-size: 0.9rem;">
+        🇫🇷 | 🇬🇧
       </button>
-      <button class="icon-btn icon-only" type="button" title="Langue" aria-label="Changer de langue">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 2a14.5 14.5 0 0 0 0 20" />
-          <path d="M12 2a14.5 14.5 0 0 1 0 20" />
-          <path d="M2 12h20" />
-        </svg>
-      </button>
-      <a class="icon-btn" href="selogger.html" title="Connexion au portail client">
+      <a class="icon-btn primary" href="selogger.html" target="_blank">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21c0-4-3.6-7-8-7s-8 3-8 7" />
           <circle cx="12" cy="7" r="4" />
         </svg>
-        <span>Portail client</span>
-      </a>
-      <a class="icon-btn" href="#" title="Espace Client / Outils">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <line x1="21" y1="9" x2="14" y2="9" />
-          <line x1="10" y1="9" x2="3" y2="9" />
-          <line x1="21" y1="15" x2="12" y2="15" />
-          <line x1="8" y1="15" x2="3" y2="15" />
-          <line x1="14" y1="7" x2="14" y2="11" />
-          <line x1="8" y1="13" x2="8" y2="17" />
-        </svg>
-        <span>Outils</span>
-      </a>
-      <a class="icon-btn primary" href="contact.html" title="Prendre contact">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect width="20" height="16" x="2" y="4" rx="2" />
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-        </svg>
-        <span>Contact</span>
+        <span>Se connecter</span>
       </a>
     </div>
   </header>
+
   <main class="max-w-4xl mx-auto px-4 py-16 space-y-4">
-    <p class="text-xs uppercase tracking-[0.35em] text-red-600">ID Group</p>
-    <h1 class="text-4xl font-black">Section en construction</h1>
-    <p class="text-lg text-gray-700">Ce gabarit sert de base pour la navigation. Personnalisez ce contenu avec vos
-      informations spécifiques.</p>
+    <p class="text-xs uppercase tracking-[0.35em] text-red-600 font-bold">ID Group</p>
+    <h1 class="text-4xl font-black text-gray-900">Nous Contacter</h1>
+    <p class="text-lg text-gray-600">Une question, un projet ? Nos équipes sont à votre écoute. Remplissez notre
+      formulaire et le spécialiste adapté à votre besoin vous recontactera dans les plus brefs délais.</p>
+
+    <!-- Placeholder for form or contact info -->
+    <div style="margin-top: 2rem; padding: 2rem; background: #f9f9f9; border-radius: 12px;">
+      <p>Formulaire de contact à intégrer ici.</p>
+    </div>
+
     <a href="index.html"
-      class="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-md font-semibold shadow">↩ Retour à
+      class="inline-flex items-center gap-2 px-4 py-2 mt-4 bg-gray-100 text-gray-700 rounded-md font-semibold hover:bg-gray-200 transition">↩
+      Retour à
       l'accueil</a>
   </main>
+
+  <footer class="site-footer-new">
+    <div class="footer-grid">
+      <div class="footer-col" style="flex: 1.5;">
+        <img src="logos/ID GROUP.png" alt="ID GROUP" style="height: 50px; margin-bottom: 1rem;">
+        <p style="color: var(--text-muted); line-height: 1.6;">Nous transformons les espaces de vie et de travail en
+          lieux sûrs, propres, accueillants et personnalisés.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="groupe.html">Le Groupe</a></li>
+          <li><a href="index.html#activities">Activités</a></li>
+          <li><a href="engagements.html">Engagements</a></li>
+          <li><a href="actualites.html">Actualités</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Nos Activités</h4>
+        <ul>
+          <li><a href="home.html">ID HOME</a></li>
+          <li><a href="pro.html">ID PRO</a></li>
+          <li><a href="agri.html">ID AGRI</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p style="color: var(--text-muted); line-height: 1.6;">Alpespace<br>47 Rue St Exupéry<br>73800 Porte-de-Savoie
+        </p>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <div>© 2024 ID Group · Tous droits réservés</div>
+      <div>
+        <a href="#">Mentions Légales</a> | <a href="#">Politique de Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
   <script src="scripts/global.js"></script>
   <script defer src="picocms.js"></script>
 </body>

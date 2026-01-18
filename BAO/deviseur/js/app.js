@@ -1,5 +1,5 @@
 const catalogueUrl = './catalogue/export.csv';
-const defaultImage = 'https://via.placeholder.com/640x480.png?text=Image+indisponible';
+const defaultImage = 'media/tapis.jpg';
 const brandLogoAssetPath = 'media/ID%20GROUP.png';
 
 const COMPANY_IDENTITY = {
@@ -120,22 +120,17 @@ const state = {
 };
 
 const elements = {
-  siteNav: document.querySelector('.site-nav'),
+  siteNav: document.querySelector('.site-header'),
   layout: document.getElementById('main-layout'),
   cataloguePanel: document.getElementById('catalogue-panel'),
   quotePanel: document.getElementById('quote-panel'),
   search: document.getElementById('search'),
   unitFilter: document.getElementById('unit-filter'),
-  categoryFilterButton: document.getElementById('category-filter-button'),
-  categoryFilterMenu: document.getElementById('category-filter-menu'),
-  categoryFilterLabel: document.getElementById('category-filter-label'),
-  categoryFilterOptions: document.getElementById('category-filter-options'),
-  categoryFilterClear: document.getElementById('category-filter-clear'),
-  categoryFilterClose: document.getElementById('category-filter-close'),
+  categoryFilterSelect: document.getElementById('category-filter-select'),
+  gridColumnsSelect: document.getElementById('grid-columns-select'),
   resetFilters: document.getElementById('reset-filters'),
   catalogueTree: document.getElementById('catalogue-tree'),
   productGrid: document.getElementById('product-grid'),
-  productGridColumns: document.getElementById('product-grid-columns'),
   productFeedback: document.getElementById('product-feedback'),
   productTemplate: document.getElementById('product-card-template'),
   quoteTemplate: document.getElementById('quote-item-template'),
@@ -164,40 +159,15 @@ const elements = {
   modalWeightRow: document.querySelector('[data-role="modal-meta-weight"]'),
   modalScore: document.getElementById('product-modal-score'),
   modalClose: document.getElementById('product-modal-close'),
-  currentYear: document.getElementById('current-year'),
   brandLogo: document.querySelector('.brand-logo'),
-  siteNavTree: document.querySelector('.site-nav__tree'),
-  siteNavBranding: document.querySelector('.site-nav__branding'),
-  webhookModeBadge: document.getElementById('webhook-mode-badge'),
   webhookToggle: document.getElementById('webhookToggle'),
   envLabel: document.getElementById('envLabel'),
   saveCart: document.getElementById('save-cart'),
   restoreCart: document.getElementById('restore-cart'),
   restoreCartInput: document.getElementById('restore-cart-input'),
-  saveCartModal: document.getElementById('save-cart-modal'),
-  saveCartForm: document.getElementById('save-cart-form'),
-  saveCartInput: document.getElementById('save-cart-name'),
-  saveCartCancel: document.getElementById('save-cart-cancel'),
-  saveCartError: document.getElementById('save-cart-error'),
-  viewportToggle: document.getElementById('viewport-mode-toggle'),
-  viewportModeLabel: document.getElementById('viewport-mode-label'),
-  viewportToggleWrapper: document.querySelector('.viewport-toggle'),
-  viewportIconScreen: document.querySelector('[data-role="viewport-screen"]'),
-  viewportIconStand: document.querySelector('[data-role="viewport-stand"]'),
-  mobileViewToggle: document.getElementById('mobile-view-toggle'),
-  mobileViewToggleLabel: document.getElementById('mobile-view-toggle-label'),
+  clearCart: document.getElementById('clear-cart'),
   siretForm: document.getElementById('siret-form'),
   siretInput: document.getElementById('siret-input'),
-  siretSubmit: document.getElementById('siret-submit'),
-  siretFeedback: document.getElementById('siret-feedback'),
-  siretErrorModal: document.getElementById('siret-error-modal'),
-  siretErrorMessage: document.getElementById('siret-error-message'),
-  siretErrorClose: document.getElementById('siret-error-close'),
-  siretErrorLink: document.getElementById('siret-error-link'),
-  webhookPanel: document.getElementById('webhook-panel'),
-  webhookPanelContent: document.getElementById('webhook-panel-content'),
-  webhookPanelClose: document.getElementById('webhook-panel-close'),
-  clientFormPlaceholder: document.getElementById('client-form-placeholder'),
   clientIdentity: document.getElementById('client-identity'),
   clientIdentityCompany: document.getElementById('client-identity-company'),
   clientIdentityMeta: document.getElementById('client-identity-meta'),
@@ -205,27 +175,23 @@ const elements = {
   clientIdentityEmail: document.getElementById('client-identity-email'),
   clientIdentityPhone: document.getElementById('client-identity-phone'),
   clientIdentityDiscount: document.getElementById('client-identity-discount'),
-  clientIdentityRegister: document.getElementById('client-identity-register'),
-  clientIdentityReset: document.getElementById('client-identity-reset'),
-  orderModal: document.getElementById('order-confirmation-modal'),
-  orderForm: document.getElementById('order-confirmation-form'),
-  orderCancel: document.getElementById('order-cancel'),
-  orderFirstName: document.getElementById('order-firstname'),
-  orderLastName: document.getElementById('order-lastname'),
-  orderEmail: document.getElementById('order-email'),
-  orderPhone: document.getElementById('order-phone'),
-  orderCopy: document.getElementById('order-copy'),
   quoteSubject: document.getElementById('quote-subject'),
   sendOrderWebhook: document.getElementById('send-order-webhook'),
   globalLoader: document.getElementById('global-loader'),
   globalLoaderMessage: document.getElementById('global-loader-message'),
-  siteFooter: document.querySelector('.site-footer'),
+  orderConfirmationModal: document.getElementById('order-confirmation-modal'),
+  orderConfirmationClose: document.getElementById('order-confirmation-close'),
+  orderConfirmationCancel: document.getElementById('order-confirmation-cancel'),
+  orderConfirmationConfirm: document.getElementById('order-confirmation-confirm'),
+  orderConfirmationList: document.getElementById('order-confirmation-list'),
+  orderConfirmationTotal: document.getElementById('order-confirmation-total'),
 };
 
 document.addEventListener('DOMContentLoaded', () => {
   initialiseViewportMode();
   initialiseMobileViewToggle();
-  loadCatalogue();
+
+  // Event Listeners
   elements.search?.addEventListener('input', handleSearch);
   elements.unitFilter?.addEventListener('change', handleUnitFilterChange);
   elements.generalComment?.addEventListener('input', handleGeneralCommentChange);
@@ -233,6 +199,20 @@ document.addEventListener('DOMContentLoaded', () => {
   elements.submitOrder?.addEventListener('click', handleSubmitOrderClick);
   elements.sendOrderWebhook?.addEventListener('click', handleSendOrderWebhook);
   elements.catalogueTree?.addEventListener('change', handleCatalogueTreeChange);
+
+  elements.gridColumnsSelect?.addEventListener('change', (e) => {
+    const cols = e.target.value;
+    if (elements.productGrid) {
+      elements.productGrid.style.setProperty('--grid-cols', cols);
+    }
+  });
+
+  if (elements.categoryFilterSelect) {
+    elements.categoryFilterSelect.addEventListener('change', (e) => {
+      handleCategorySelect(e.target.value);
+    });
+  }
+
   elements.saveCart?.addEventListener('click', handleSaveCart);
   elements.saveCartForm?.addEventListener('submit', handleSaveCartFormSubmit);
   elements.saveCartCancel?.addEventListener('click', closeSaveCartModal);
@@ -241,8 +221,12 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.restoreCartInput?.click();
   });
   elements.restoreCartInput?.addEventListener('change', handleRestoreCartInput);
-  elements.siretForm?.addEventListener('submit', handleSiretSubmit);
-  elements.siretInput?.addEventListener('input', handleSiretInputChange);
+  elements.clearCart?.addEventListener('click', () => {
+    if (confirm("Voulez-vous vraiment vider tout le panier ?")) {
+      clearQuote();
+    }
+  });
+
   elements.brandLogo?.addEventListener('click', toggleWebhookMode);
   elements.webhookToggle?.addEventListener('change', handleWebhookToggleChange);
   elements.brandLogo?.addEventListener('dblclick', handleBrandLogoDoubleClick);
@@ -250,21 +234,18 @@ document.addEventListener('DOMContentLoaded', () => {
   elements.mobileViewToggle?.addEventListener('click', handleMobileViewToggleClick);
   elements.webhookPanelClose?.addEventListener('click', closeWebhookPanel);
   elements.resetFilters?.addEventListener('click', handleResetFilters);
-  elements.clientIdentityReset?.addEventListener('click', handleClientIdentityReset);
-  elements.siretErrorClose?.addEventListener('click', closeSiretErrorModal);
-  elements.siretErrorModal?.addEventListener('click', handleSiretErrorBackdropClick);
-  elements.orderModal?.addEventListener('click', handleOrderModalBackdropClick);
-  elements.orderCancel?.addEventListener('click', closeOrderModal);
-  elements.orderForm?.addEventListener('submit', handleOrderFormSubmit);
-  if (elements.siretErrorLink) {
-    elements.siretErrorLink.href = NEW_CLIENT_URL;
-  }
+
+  elements.orderConfirmationClose?.addEventListener('click', closeOrderConfirmationModal);
+  elements.orderConfirmationCancel?.addEventListener('click', closeOrderConfirmationModal);
+  elements.orderConfirmationConfirm?.addEventListener('click', () => {
+    closeOrderConfirmationModal();
+    handleSendOrderWebhook();
+  });
+
   setupModal();
   setupCategoryFilter();
   setupNavAutoHide();
-  if (elements.currentYear) {
-    elements.currentYear.textContent = new Date().getFullYear();
-  }
+
   window.addEventListener('resize', handleWindowResize);
   setupResponsiveSplit();
   setupSiteNavTreeToggle();
@@ -272,43 +253,69 @@ document.addEventListener('DOMContentLoaded', () => {
   syncDiscountInputs();
   syncGeneralCommentInput();
   updateWebhookModeIndicator();
-  setIdentificationState('idle');
-  initialiseFromSession(); // Initialise depuis la session PHP
-  renderClientIdentity();
+
+  // Initialisation des données
+  loadState(); // Restaurer le panier AVANT de traiter la session ou les nouveaux items
+  initialiseFromSession();
+  loadCatalogue();
+
   applyFieldTooltips();
   updateOrderButtonState();
+  checkPendingCutItems();
 });
+
+function checkPendingCutItems() {
+  try {
+    const pendingJson = localStorage.getItem('pendingCutItems');
+    if (!pendingJson) return;
+
+    const items = JSON.parse(pendingJson);
+    if (!Array.isArray(items) || items.length === 0) return;
+
+    items.forEach(item => {
+      // Avoid overwriting if ID conflict (rare with timestamp)
+      state.quote.set(item.id, item);
+    });
+
+    localStorage.removeItem('pendingCutItems');
+    saveState(); // Persist the new state immediately
+    renderQuote();
+    toggleFeedback('Produit à la coupe ajouté au panier.', 'success');
+  } catch (e) {
+    console.error("Error loading pending cut items", e);
+  }
+}
+
 
 function initialiseFromSession() {
   const sessionData = window.PHP_SESSION_DATA;
+  console.log('[Deviseur] window.PHP_SESSION_DATA:', sessionData);
+
   if (!sessionData || typeof sessionData !== 'object' || Object.keys(sessionData).length === 0) {
+    logDebug('Aucune donnée de session PHP trouvée.');
     return;
   }
 
   logDebug('Données de session reçues', sessionData);
 
   // Construction d'un payload compatible avec normaliseWebhookResponse
-  // On mappe les champs de la session vers ce que normaliseWebhookResponse attend
-  // La session contient ce que selogger.html a envoyé.
-  // Champs attendus par normaliseWebhookResponse :
-  // - companyName (Nom, societe...)
-  // - email (email, contactEmail...)
-  // - contactName (first_name + last_name)
-  // - id / clientId (id)
-  // - siret (siret)
-  // - Cat / Tarif (discount)
-  // - adresse, CP, Ville
-
-  // On enrichit le payload avec les champs spécifiques
   const payload = { ...sessionData };
 
   // Reconstruction du nom complet du contact
   const civility = sessionData.civility || '';
-  const firstName = sessionData.first_name || '';
-  const lastName = sessionData.last_name || '';
+  const firstName = sessionData.first_name || sessionData.Prenom || sessionData.prenom || '';
+  const lastName = sessionData.last_name || sessionData.Nom || sessionData.nom || '';
   const fullName = [civility, firstName, lastName].filter(Boolean).join(' ');
   if (fullName) {
     payload.contactName = fullName;
+  }
+
+  // Fallback direct si normaliseWebhookResponse loupe des champs clés
+  if (!payload.companyName) {
+    payload.companyName = sessionData.Societe || sessionData.NomSociete || sessionData.raisonSociale || sessionData.name || sessionData.Nom || '';
+  }
+  if (!payload.contactEmail) {
+    payload.contactEmail = sessionData.email || sessionData.Mail || sessionData.contactEmail || '';
   }
 
   // SIRET - Check both lowercase and capitalized keys
@@ -317,20 +324,29 @@ function initialiseFromSession() {
   // Utilisation de la logique de normalisation existante
   const result = normaliseWebhookResponse(payload, siret);
 
-  // Forcer l'identification si on a des données substantielles
-  // On vérifie aussi si on a un Nom ou une IdSociete
-  if (result.companyName || result.contactEmail || result.clientId || sessionData.IdSociete) {
+  // Forcer l'identification si on a des données substantielles permettant de nommer le client
+  if (result.companyName || result.contactEmail || result.clientId || sessionData.Societe || sessionData.Nom || sessionData.NomSociete || sessionData.raisonSociale || sessionData.IdSociete || sessionData.identifier) {
     result.identified = true;
+    if (!result.companyName) {
+      result.companyName = sessionData.Societe || sessionData.NomSociete || sessionData.raisonSociale || sessionData.Nom || 'Client';
+    }
     result.statusLabel = 'Client identifié (Session)';
   }
 
-  if (result.identified) {
+  if (result.identified || Object.keys(sessionData).length > 0) {
+    // Si on a des données de session mais pas encore identifié formellement
+    if (!result.identified) {
+      result.identified = true;
+      result.companyName = result.companyName || sessionData.Societe || sessionData.Nom || 'Partenaire';
+      result.statusLabel = 'Client (Session)';
+    }
+
     state.identifiedClient = result;
     state.lastOrderDetails = {
-      firstName: firstName,
-      lastName: lastName,
-      email: result.contactEmail,
-      phone: result.contactPhone || '',
+      firstName: firstName || '',
+      lastName: lastName || '',
+      email: result.contactEmail || sessionData.email || '',
+      phone: result.contactPhone || sessionData.tel || '',
       sendCopy: true
     };
 
@@ -338,11 +354,10 @@ function initialiseFromSession() {
       updateDiscountRate(result.discountRate);
     }
 
-    logDebug('Client identifié via session', state.identifiedClient);
-
-    // Fermer le formulaire si ouvert et mettre à jour l'UI
-    closeClientFormPlaceholder();
-    // On ne montre pas le panel webhook pour une restauration de session silencieuse
+    console.log('[Deviseur] Identification réussie:', state.identifiedClient);
+    renderClientIdentity();
+  } else {
+    console.warn('[Deviseur] Session vide ou inutilisable.');
   }
 }
 
@@ -351,7 +366,7 @@ function setupResponsiveSplit() {
   const shouldSplit = mode === 'desktop' && window.innerWidth >= 1024;
   if (shouldSplit && !state.splitInstance && typeof window.Split === 'function') {
     state.splitInstance = window.Split(['#quote-panel', '#catalogue-panel'], {
-      sizes: [40, 60],
+      sizes: [60, 40],
       minSize: [320, 320],
       gutterSize: 12,
       snapOffset: 0,
@@ -601,6 +616,7 @@ function updateViewportIcon(mode) {
   if (!elements.viewportIconScreen || !elements.viewportIconStand) {
     return;
   }
+  // Logic kept but will likely not start if elements are missing
   if (mode === 'tablet') {
     elements.viewportIconScreen.setAttribute('x', '7');
     elements.viewportIconScreen.setAttribute('y', '6');
@@ -641,46 +657,79 @@ function handleViewportToggleClick(event) {
   if (event && typeof event.preventDefault === 'function') {
     event.preventDefault();
   }
+  // Check if viewport toggle button even exists before processing
+  if (!elements.viewportToggle) return;
+
   const nextMode = getNextViewportMode();
   state.viewportMode = nextMode;
   applyViewportMode();
 }
 
 async function loadCatalogue() {
-  logDebug('Chargement du catalogue demandé.');
-  toggleFeedback('Chargement du catalogue en cours...', 'info');
+  console.log('[Deviseur] Debut du chargement du catalogue:', catalogueUrl);
+  toggleFeedback('Chargement du catalogue...', 'info');
   try {
     const response = await fetch(catalogueUrl);
     if (!response.ok) {
-      throw new Error(`Impossible de charger le fichier (${response.status})`);
+      throw new Error(`Catalogue non trouvé (${response.status} ${response.statusText})`);
     }
     const csvText = await response.text();
+    console.log('[Deviseur] CSV recu, taille:', csvText.length, 'octets');
+
+    if (csvText.length < 10) {
+      throw new Error('Le fichier CSV semble vide ou trop court.');
+    }
+
+    // Affichage des premières lignes pour debug
+    const preview = csvText.substring(0, 200).replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+    console.log('[Deviseur] Apercu du CSV:', preview);
+
     const entries = parseCsv(csvText);
+    console.log('[Deviseur] Lignes parsées:', entries.length);
+
     state.catalogue = entries
-      .map(toProduct)
+      .map(entry => toProduct(entry))
       .filter((item) => item && item.name);
-    state.catalogue.forEach((product) => state.catalogueById.set(product.id, product));
+
+    console.log('[Deviseur] Produits valides:', state.catalogue.length);
+
+    if (state.catalogue.length === 0 && entries.length > 0) {
+      console.error('[Deviseur] ERREUR: Tous les produits ont été ignorés lors de la conversion. Verifiez que les en-têtes du CSV correspondent (REF, DESIGN, etc.)');
+    }
+
+    state.catalogueById.clear();
+    state.catalogue.forEach((product) => {
+      if (product && product.id) {
+        state.catalogueById.set(String(product.id), product);
+      }
+    });
+
     state.categories = deriveCategories(state.catalogue);
     state.units = deriveUnits(state.catalogue);
+
     populateCategoryFilter();
     populateUnitFilter();
     populateCatalogueTree();
+
     applyFilters();
     toggleFeedback('', 'hide');
-    logDebug('Catalogue chargé avec succès.', { produits: state.catalogue.length });
+    console.log('[Deviseur] Catalogue opérationnel.');
   } catch (error) {
-    console.error(error);
-    toggleFeedback("Une erreur est survenue lors du chargement du catalogue. Vérifiez le fichier CSV et réessayez.", 'error');
-    logDebug('Erreur lors du chargement du catalogue.', {
-      message: error instanceof Error ? error.message : String(error),
-    });
+    console.error('[Deviseur] Echec fatal chargement:', error);
+    toggleFeedback(`Une erreur est survenue : ${error.message}`, 'error');
   }
 }
 
 function parseCsv(text, delimiter = ';') {
-  const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  if (!text) return [];
+  // Nettoyage BOM et espaces initiaux
+  const cleanText = text.replace(/^\uFEFF/, '').trim();
+  const lines = cleanText.split(/\r?\n/).filter((line) => line.trim().length > 0);
   if (!lines.length) return [];
+
   const headers = splitCsvLine(lines.shift(), delimiter).map(slugifyHeader);
+  console.log('[Deviseur] En-têtes détectés:', headers);
+
   return lines.map((line) => {
     const cells = splitCsvLine(line, delimiter);
     const entry = {};
@@ -837,19 +886,26 @@ function getQuantityMode(unit) {
 
 function toProduct(entry) {
   if (!entry) return null;
-  const reference = cleanCsvValue(entry.ref);
-  const name = cleanCsvValue(entry.design);
-  if (!reference || !name) return null;
+  // Fallback for column names if slugifyHeader produces different results
+  const reference = cleanCsvValue(entry.ref || entry.reference || entry.REF || entry.id);
+  const name = cleanCsvValue(entry.design || entry.designation || entry.DESIGN || entry.nom);
 
-  const unitInfo = resolveUnitInfo(entry.unite);
-  const price = parseCsvNumber(entry.prix);
-  const baseEcotax = parseCsvNumber(entry.ecotaxe);
-  const weight = parseCsvNumber(entry.poids);
-  const category = cleanCsvValue(entry.categorie);
-  const image = cleanCsvValue(entry.image);
-  const link = cleanCsvValue(entry.url);
+  if (!reference || !name) {
+    if (Object.keys(entry).length > 0) {
+      console.warn('[Deviseur] Ligne CSV ignorée (ref ou design manquant):', entry);
+    }
+    return null;
+  }
+
+  const unitInfo = resolveUnitInfo(entry.unite || entry.unit || entry.unite_de_vente);
+  const price = parseCsvNumber(entry.prix || entry.price || entry.pu_ht);
+  const baseEcotax = parseCsvNumber(entry.ecotaxe || entry.ecopart || entry.eco_taxe);
+  const weight = parseCsvNumber(entry.poids || entry.weight);
+  const category = cleanCsvValue(entry.categorie || entry.category || entry.cat);
+  const image = cleanCsvValue(entry.image || entry.photo);
+  const link = cleanCsvValue(entry.url || entry.link);
   const score = normaliseScoreValue(entry.score);
-  const displayId = cleanCsvValue(entry.id);
+  const displayId = cleanCsvValue(entry.id || entry.code_article);
 
   return {
     id: reference,
@@ -878,18 +934,26 @@ function handleSearch(event) {
 
 function applyFilters() {
   const selectedCategories = state.selectedCategories;
-  const query = state.searchQuery;
+  const rawQuery = state.searchQuery || '';
+  const query = rawQuery.toLowerCase().trim();
   const selectedUnit = state.selectedUnit;
+
   state.filtered = state.catalogue.filter((product) => {
-    const matchesSearch = !query || `${product.name} ${product.reference}`.toLowerCase().includes(query);
-    const matchesCategory = !selectedCategories.size || (product.category && selectedCategories.has(product.category));
+    const matchesSearch = !query ||
+      `${product.name} ${product.reference}`.toLowerCase().includes(query);
+
+    const matchesCategory = !selectedCategories.size ||
+      (product.category && selectedCategories.has(product.category));
+
     const productUnitValue = getUnitFilterValue(product.unit);
     const matchesUnit =
       selectedUnit === UNIT_FILTER_ALL ||
       (selectedUnit === UNIT_FILTER_NONE && productUnitValue === UNIT_FILTER_NONE) ||
       (selectedUnit !== UNIT_FILTER_ALL && selectedUnit === productUnitValue);
+
     return matchesSearch && matchesCategory && matchesUnit;
   });
+
   renderProducts();
 }
 
@@ -989,31 +1053,165 @@ function renderProducts() {
 }
 
 function addToQuote(productId) {
-  const product = state.catalogueById.get(productId);
-  if (!product) return;
-  const existing = state.quote.get(productId);
+  const normalizedId = String(productId); // Ensure consistent ID type (String)
+  const product = state.catalogueById.get(parseInt(normalizedId)) || state.catalogueById.get(normalizedId);
+
+  if (!product) {
+    logDebug("Produit non trouvé pour l'ajout au devis", { id: productId });
+    return;
+  }
+
+  // Use normalized ID for map key
+  const existing = state.quote.get(normalizedId);
+
   if (existing) {
-    if (existing.quantityMode === 'unit') {
-      existing.quantity += 1;
-    }
+    // Consolidated: increment quantity for existing item
+    existing.quantity = (existing.quantity || 1) + 1;
+    state.quote.set(normalizedId, existing); // Re-set to ensure map updates if reference changed (unlikely but safe)
+    logDebug("Incrémentation quantité produit existant", { id: normalizedId, newQuantity: existing.quantity });
   } else {
-    state.quote.set(productId, {
+    state.quote.set(normalizedId, {
       ...product,
+      id: normalizedId, // Ensure ID in object matches map key
       quantity: 1,
       length: product.quantityMode === 'area' ? 1 : undefined,
       width: product.quantityMode === 'area' ? 1 : undefined,
       comment: '',
       expanded: false,
     });
+    logDebug("Nouveau produit ajouté au devis", { id: normalizedId });
   }
-  const updatedItem = state.quote.get(productId);
-  logDebug("Ajout d'un produit au devis.", {
-    id: productId,
-    reference: product.reference,
-    nom: product.name,
-    quantite: updatedItem?.quantity,
-  });
+  saveState();
   renderQuote();
+}
+
+function updateSendOrderButtonState() {
+  const isEmpty = state.quote.size === 0;
+
+  // Update hidden webhook button
+  if (elements.sendOrderWebhook) {
+    elements.sendOrderWebhook.disabled = isEmpty;
+    elements.sendOrderWebhook.setAttribute('aria-disabled', String(isEmpty));
+  }
+
+  // Update visible main Submit Order button
+  if (elements.submitOrder) {
+    elements.submitOrder.disabled = isEmpty;
+    elements.submitOrder.setAttribute('aria-disabled', String(isEmpty));
+    // Optional: Add visual style for disabled state if not handled by CSS
+    if (isEmpty) {
+      elements.submitOrder.classList.add('opacity-50', 'cursor-not-allowed');
+    } else {
+      elements.submitOrder.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+  }
+}
+
+function handleSubmitOrderClick(e) {
+  if (e) e.preventDefault();
+  openOrderConfirmationModal();
+}
+
+function openOrderConfirmationModal() {
+  if (!elements.orderConfirmationModal) return;
+
+  // Populate list
+  if (elements.orderConfirmationList) {
+    elements.orderConfirmationList.innerHTML = '';
+    let total = 0;
+
+    state.quote.forEach(item => {
+      const li = document.createElement('li');
+      li.className = "flex justify-between items-start py-2 border-b border-slate-100 last:border-0 text-sm";
+
+      const unitPrice = getDiscountedPrice(item.price);
+      const ecotax = (item.baseEcotax || 0);
+      const lineTotal = (unitPrice * item.quantity) + (ecotax * item.quantity);
+      total += lineTotal;
+
+      // Format quantity cleanly (remove trailing zeros if integer)
+      const qtyDisplay = Number(item.quantity).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      const unitDisplay = item.unit || 'U';
+
+      li.innerHTML = `
+         <div class="flex items-start gap-3 flex-1 overflow-hidden">
+            <div class="bg-slate-100 px-2 py-1 rounded text-slate-600 font-bold whitespace-nowrap text-xs">
+                ${qtyDisplay} <span class="text-[10px] uppercase">${unitDisplay}</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+                <span class="font-semibold text-slate-800 truncate block text-ellipsis">${item.name}</span> 
+                <span class="text-xs text-slate-400 font-mono">${item.reference} ${item.description ? '• ' + item.description : ''}</span>
+            </div>
+         </div>
+         <span class="font-bold text-slate-600 whitespace-nowrap ml-4">${currencyFormatter.format(lineTotal)}</span>
+       `;
+      elements.orderConfirmationList.appendChild(li);
+    });
+
+    if (elements.orderConfirmationTotal) {
+      elements.orderConfirmationTotal.textContent = currencyFormatter.format(total);
+    }
+  }
+
+  elements.orderConfirmationModal.hidden = false;
+  elements.orderConfirmationModal.classList.remove('hidden');
+}
+
+function closeOrderConfirmationModal() {
+  if (elements.orderConfirmationModal) {
+    elements.orderConfirmationModal.hidden = true;
+    elements.orderConfirmationModal.classList.add('hidden');
+  }
+}
+
+
+function updateSummary() {
+  const items = Array.from(state.quote.values());
+
+  // Calculate totals
+  let totalProductsDiscounted = 0;
+  let totalEcotax = 0;
+
+  items.forEach(item => {
+    const qty = getItemQuantity(item);
+    const unitPrice = Number(item.price) || 0;
+    const discountedUnit = calculateDiscountedValue(unitPrice);
+    const ecotaxUnit = getUnitEcotax(item);
+
+    totalProductsDiscounted += discountedUnit * qty;
+    totalEcotax += ecotaxUnit * qty;
+  });
+
+  // Total HT (Base HT + Ecotax)
+  // "Total HT" usually includes Ecotax in this context if we say "dont ecotax".
+  const totalHT = totalProductsDiscounted + totalEcotax;
+
+  // VAT
+  const totalVAT = totalHT * state.vatRate;
+
+  // TTC
+  const totalTTC = totalHT + totalVAT;
+
+  // Update UI
+  if (elements.summaryNet) {
+    elements.summaryNet.textContent = currencyFormatter.format(totalHT);
+  }
+  if (elements.summaryEcotax) {
+    elements.summaryEcotax.textContent = currencyFormatter.format(totalEcotax);
+  }
+  if (elements.summaryVat) {
+    elements.summaryVat.textContent = currencyFormatter.format(totalVAT);
+  }
+  if (elements.summaryTotal) {
+    elements.summaryTotal.textContent = currencyFormatter.format(totalTTC);
+  }
+
+  // Legacy fields (hidden but kept to prevent errors if referenced)
+  if (elements.summaryProducts) {
+    elements.summaryProducts.textContent = currencyFormatter.format(totalProductsDiscounted); // Raw HT
+  }
+
+  updateSendOrderButtonState();
 }
 
 function renderQuote() {
@@ -1024,272 +1222,170 @@ function renderQuote() {
   } else {
     elements.quoteEmpty.classList.add('hidden');
     elements.quoteList.classList.remove('hidden');
+    elements.quoteList.innerHTML = '';
     const fragment = document.createDocumentFragment();
+
     for (const item of state.quote.values()) {
       const node = elements.quoteTemplate.content.firstElementChild.cloneNode(true);
       node.dataset.expanded = item.expanded ? 'true' : 'false';
-      const nameElement = node.querySelector('.quote-name');
-      const referenceElement = node.querySelector('.quote-reference');
-      nameElement.textContent = item.name;
-      referenceElement.textContent = item.reference;
 
-      const toggleButton = node.querySelector('.toggle-details');
-      toggleButton.setAttribute('aria-expanded', String(Boolean(item.expanded)));
-      toggleButton.addEventListener('click', () => toggleQuoteItem(item.id));
+      // Basic Info
+      node.querySelector('.quote-name').textContent = item.name;
+      const refEl = node.querySelector('.quote-reference');
+      refEl.textContent = item.reference;
+      if (item.displayId) {
+        refEl.textContent += ` (ID: ${item.displayId})`;
+      }
 
-      const summaryQuantity = node.querySelector('[data-role="summary-quantity"]');
-      const summaryTotalContainer = node.querySelector('[data-role="summary-total"]');
-      const summaryTotalOriginal = summaryTotalContainer.querySelector('.summary-total-original');
-      const summaryTotalDiscounted = summaryTotalContainer.querySelector('.summary-total-discounted');
-      const lineTotalContainer = node.querySelector('.line-total');
-      const lineTotalOriginal = lineTotalContainer.querySelector('.line-total-original');
-      const lineTotalDiscounted = lineTotalContainer.querySelector('.line-total-discounted');
-      const unitPriceContainer = node.querySelector('.unit-price');
-      const unitPriceOriginal = unitPriceContainer.querySelector('.unit-price-original');
-      const unitPriceDiscounted = unitPriceContainer.querySelector('.unit-price-discounted');
-      const lineEcotaxElement = node.querySelector('.line-ecotax');
-      const lineTotalWithEcotaxContainer = node.querySelector('.line-total-with-ecotax');
-      const lineTotalWithEcotaxOriginal =
-        lineTotalWithEcotaxContainer?.querySelector('.line-total-with-ecotax-original') || null;
-      const lineTotalWithEcotaxDiscounted =
-        lineTotalWithEcotaxContainer?.querySelector('.line-total-with-ecotax-discounted') || null;
-      const quoteEcotaxMeta = node.querySelector('.quote-ecotax');
-      if (quoteEcotaxMeta) {
-        quoteEcotaxMeta.textContent = formatEcotaxUnitText(item);
+      // Toggle Details
+      const toggleArea = node.querySelector('.toggle-details-area');
+      const detailsPanel = node.querySelector('.quote-details');
+      const chevron = node.querySelector('.summary-chevron');
+
+      if (item.expanded) {
+        detailsPanel.classList.remove('hidden');
+        chevron.style.transform = 'rotate(90deg)';
       }
-      const quoteWeightMeta = node.querySelector('.quote-weight');
-      if (quoteWeightMeta) {
-        const weightLabel = formatWeightLabel(item.weight);
-        quoteWeightMeta.textContent = weightLabel;
-        quoteWeightMeta.style.display = weightLabel ? 'block' : 'none';
-      }
-      const quoteScoreBadge = node.querySelector('.quote-score .score-badge');
-      if (quoteScoreBadge) {
-        const scoreValue = getScoreBadgeValue(item.score);
-        quoteScoreBadge.dataset.score = scoreValue;
-        if (scoreValue === 'NR') {
-          quoteScoreBadge.textContent = 'N.C.';
-          quoteScoreBadge.title = "Score Positiv'ID non communiqué";
-        } else {
-          quoteScoreBadge.textContent = scoreValue;
-          quoteScoreBadge.title = `Score Positiv'ID : ${scoreValue}`;
-        }
-      }
-      const quantityValueElements = node.querySelectorAll('[data-role="quantity-value"]');
-      const quantityUnitElements = node.querySelectorAll('[data-role="quantity-unit"]');
-      const unitLabel =
-        item.quantityMode === 'area' ? item.unit || 'm²' : item.unit || "à l'unité";
-      quantityUnitElements.forEach((element) => {
-        element.textContent = unitLabel;
+
+      toggleArea.addEventListener('click', () => {
+        item.expanded = !item.expanded;
+        renderQuote(); // Re-render to update UI state
       });
 
-      const unitControls = node.querySelector('[data-mode="unit"]');
-      const areaControls = node.querySelector('[data-mode="area"]');
-      const dimensions = node.querySelector('.quote-dimensions');
+      // Remove Button
+      const removeBtn = node.querySelector('.remove-item');
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeFromQuote(item.id);
+      });
 
-      const updatePriceDisplays = () => {
-        const quantityValue = getItemQuantity(item);
-        const unitPriceValue = Number(item.price) || 0;
-        const lineSubtotal = unitPriceValue * quantityValue;
-        const discountedUnit = calculateDiscountedValue(unitPriceValue);
-        const discountedLineSubtotal = discountedUnit * quantityValue;
-        const ecotaxUnit = getUnitEcotax(item);
-        const ecotaxSubtotal = ecotaxUnit * quantityValue;
-        const formattedUnitOriginal = currencyFormatter.format(unitPriceValue);
-        const formattedUnitDiscounted = currencyFormatter.format(discountedUnit);
-        const formattedLineOriginal = currencyFormatter.format(lineSubtotal);
-        const formattedLineDiscounted = currencyFormatter.format(discountedLineSubtotal);
-        const formattedEcotax = currencyFormatter.format(ecotaxSubtotal);
-        const formattedTotalWithEcotaxOriginal = currencyFormatter.format(
-          lineSubtotal + ecotaxSubtotal,
-        );
-        const formattedTotalWithEcotaxDiscounted = currencyFormatter.format(
-          discountedLineSubtotal + ecotaxSubtotal,
-        );
+      // Data Elements
+      const summaryTotalEl = node.querySelector('[data-role="summary-total"]');
+      const unitPriceEl = node.querySelector('.unit-price');
+      const lineEcotaxEl = node.querySelector('.line-ecotax');
+      const lineTotalEl = node.querySelector('.line-total-with-ecotax');
+      const quantityValueEl = node.querySelector('[data-role="quantity-value"]');
+      const quantityUnitEl = node.querySelector('[data-role="quantity-unit"]');
+      const weightEl = node.querySelector('.quote-weight');
+      const commentEl = node.querySelector('.quote-comment');
 
-        if (lineEcotaxElement) {
-          lineEcotaxElement.textContent = formattedEcotax;
-        }
+      // Static Data
+      if (quantityUnitEl) quantityUnitEl.textContent = item.unit || 'U';
+      if (weightEl) weightEl.textContent = formatWeightLabel(item.weight);
 
-        if (state.discountRate > 0) {
-          unitPriceOriginal.textContent = formattedUnitOriginal;
-          unitPriceOriginal.style.display = 'block';
-          lineTotalOriginal.textContent = formattedLineOriginal;
-          lineTotalOriginal.style.display = 'block';
-          if (lineTotalWithEcotaxOriginal) {
-            lineTotalWithEcotaxOriginal.textContent = formattedTotalWithEcotaxOriginal;
-            lineTotalWithEcotaxOriginal.style.display = 'block';
-          }
-          summaryTotalOriginal.textContent = formattedTotalWithEcotaxOriginal;
-          summaryTotalOriginal.style.display = 'block';
-          unitPriceDiscounted.textContent = formattedUnitDiscounted;
-          lineTotalDiscounted.textContent = formattedLineDiscounted;
-          if (lineTotalWithEcotaxDiscounted) {
-            lineTotalWithEcotaxDiscounted.textContent = formattedTotalWithEcotaxDiscounted;
-          }
-          summaryTotalDiscounted.textContent = formattedTotalWithEcotaxDiscounted;
-        } else {
-          unitPriceOriginal.textContent = '';
-          unitPriceOriginal.style.display = 'none';
-          lineTotalOriginal.textContent = '';
-          lineTotalOriginal.style.display = 'none';
-          if (lineTotalWithEcotaxOriginal) {
-            lineTotalWithEcotaxOriginal.textContent = '';
-            lineTotalWithEcotaxOriginal.style.display = 'none';
-          }
-          summaryTotalOriginal.textContent = '';
-          summaryTotalOriginal.style.display = 'none';
-          unitPriceDiscounted.textContent = formattedUnitOriginal;
-          lineTotalDiscounted.textContent = formattedLineOriginal;
-          if (lineTotalWithEcotaxDiscounted) {
-            lineTotalWithEcotaxDiscounted.textContent = formattedTotalWithEcotaxDiscounted;
-          }
-          summaryTotalDiscounted.textContent = formattedTotalWithEcotaxDiscounted;
-        }
-      };
+      // Quantity Controls
+      const qtyDecrease = node.querySelector('.decrease');
+      const qtyIncrease = node.querySelector('.increase');
 
-      const updateSummaryDisplays = () => {
-        summaryQuantity.textContent = formatQuantityLabel(item);
-        updatePriceDisplays();
-      };
+      if (qtyDecrease) {
+        qtyDecrease.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          updateItemQuantity(item.id, -1);
+        });
+      }
+      if (qtyIncrease) {
+        qtyIncrease.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          updateItemQuantity(item.id, 1);
+        });
+      }
+
+      if (commentEl) {
+        commentEl.value = item.comment || '';
+        commentEl.addEventListener('change', (e) => {
+          item.comment = e.target.value;
+          saveState();
+        });
+      }
+
+      // Quantity Logic & Mode
+      const areaControls = node.querySelector('.area-controls');
+      const quantityControl = node.querySelector('.quantity-control');
 
       if (item.quantityMode === 'area') {
-        unitControls.classList.add('hidden');
-        areaControls.classList.remove('hidden');
-        const lengthInput = areaControls.querySelector('.length-input');
-        const widthInput = areaControls.querySelector('.width-input');
-        areaControls.querySelectorAll('label').forEach((label) => {
-          const input = label.querySelector('input');
-          if (!input || input.title) {
-            return;
-          }
-          const labelText = label.textContent?.trim().replace(/\s+/g, ' ');
-          if (labelText) {
-            input.title = labelText;
-          }
-        });
-        lengthInput.value = item.length ?? 1;
-        widthInput.value = item.width ?? 1;
+        if (areaControls) areaControls.classList.remove('hidden');
+        if (quantityControl) quantityControl.classList.add('hidden');
 
-        const refreshArea = (shouldUpdateSummary = true) => {
-          const length = Math.max(0, parseFrenchNumber(lengthInput.value));
-          const width = Math.max(0, parseFrenchNumber(widthInput.value));
-          item.length = length;
-          item.width = width;
-          const area = Number.isFinite(length * width) ? length * width : 0;
-          item.quantity = area;
-          quantityValueElements.forEach((element) => {
-            element.textContent = quantityFormatter.format(area);
-          });
-          if (length > 0 && width > 0) {
-            dimensions.textContent = `Dimensions : ${dimensionFormatter.format(length)} m x ${dimensionFormatter.format(width)} m`;
-          } else {
-            dimensions.textContent = 'Dimensions : à préciser';
-          }
-          updateSummaryDisplays();
-          if (shouldUpdateSummary) {
-            updateSummary();
-          }
+        const lengthInput = node.querySelector('.length-input');
+        const widthInput = node.querySelector('.width-input');
+
+        if (lengthInput) lengthInput.value = item.length || 0;
+        if (widthInput) widthInput.value = item.width || 0;
+
+        const updateArea = () => {
+          const l = parseFloat(lengthInput.value) || 0;
+          const w = parseFloat(widthInput.value) || 0;
+          item.length = l;
+          item.width = w;
+          item.quantity = Number((l * w).toFixed(2));
+          saveState();
+          renderQuote();
         };
 
-        lengthInput.addEventListener('input', () => refreshArea(true));
-        widthInput.addEventListener('input', () => refreshArea(true));
-        refreshArea(false);
+        if (lengthInput) lengthInput.addEventListener('change', updateArea);
+        if (widthInput) widthInput.addEventListener('change', updateArea);
+
+        // Update the visual quantity display specifically for area mode
+        const areaDisplay = areaControls.querySelector('[data-role="quantity-value"]');
+        if (areaDisplay) areaDisplay.textContent = item.quantity.toFixed(2);
+
       } else {
-        areaControls.classList.add('hidden');
-        unitControls.classList.remove('hidden');
-        dimensions.textContent = '';
-        quantityValueElements.forEach((element) => {
-          element.textContent = quantityFormatter.format(item.quantity);
-        });
-        unitControls.querySelector('.decrease').addEventListener('click', () => changeQuantity(item.id, -1));
-        unitControls.querySelector('.increase').addEventListener('click', () => changeQuantity(item.id, 1));
-        updateSummaryDisplays();
+        // Standard unit mode
+        const allQuantityels = node.querySelectorAll('[data-role="quantity-value"]');
+        allQuantityels.forEach(el => el.textContent = item.quantity);
       }
 
-      const commentField = node.querySelector('.quote-comment');
-      if (commentField) {
-        const commentLabel = node.querySelector('.quote-comment-block label');
-        if (!commentField.title) {
-          const labelText = commentLabel?.textContent?.trim().replace(/\s+/g, ' ');
-          if (labelText) {
-            commentField.title = labelText;
-          } else if (commentField.placeholder) {
-            commentField.title = commentField.placeholder;
-          }
-        }
-        commentField.value = item.comment || '';
-        commentField.addEventListener('input', (event) => {
-          item.comment = event.target.value;
-        });
+      // Update summary quantity badge (visible when collapsed)
+      const summaryQtyEl = node.querySelector('[data-role="summary-quantity"]');
+      if (summaryQtyEl) {
+        summaryQtyEl.textContent = item.quantity;
       }
 
-      node.querySelector('.remove-item').addEventListener('click', () => removeItem(item.id));
+
+      // Calculations
+      const unitPrice = getDiscountedPrice(item.price);
+      const ecotaxTotal = (item.baseEcotax || 0) * item.quantity;
+      const lineTotal = (unitPrice * item.quantity) + ecotaxTotal;
+
+      // Update Prices
+      if (summaryTotalEl) summaryTotalEl.textContent = currencyFormatter.format(lineTotal);
+      if (unitPriceEl) unitPriceEl.textContent = currencyFormatter.format(unitPrice);
+      if (lineEcotaxEl) lineEcotaxEl.textContent = currencyFormatter.format(ecotaxTotal);
+      if (lineTotalEl) lineTotalEl.textContent = currencyFormatter.format(lineTotal);
+
       fragment.appendChild(node);
     }
-    elements.quoteList.innerHTML = '';
     elements.quoteList.appendChild(fragment);
   }
   updateSummary();
 }
 
-function changeQuantity(productId, delta) {
-  const item = state.quote.get(productId);
-  if (!item || item.quantityMode !== 'unit') return;
-  const previousQuantity = item.quantity;
-  item.quantity = Math.max(1, item.quantity + delta);
-  logDebug('Modification de la quantité.', {
-    id: productId,
-    variation: delta,
-    precedente: previousQuantity,
-    nouvelleQuantite: item.quantity,
-  });
-  renderQuote();
-}
-
-function toggleQuoteItem(productId) {
+// Helper: update item quantity wrapper
+function updateItemQuantity(productId, delta) {
   const item = state.quote.get(productId);
   if (!item) return;
-  item.expanded = !item.expanded;
-  logDebug('Basculement des détails de la ligne.', {
-    id: productId,
-    ouvert: item.expanded,
-  });
+
+  // For area items, changing quantity directly might not make sense if derived from dimensions
+  // But for unit items:
+  const newQty = Math.max(1, (item.quantity || 1) + delta);
+  item.quantity = newQty;
+
+  logDebug('Quantité mise à jour', { id: productId, qty: newQty });
+  saveState();
   renderQuote();
 }
 
-function removeItem(productId) {
-  const item = state.quote.get(productId);
-  if (!item) {
-    return;
-  }
-  logDebug("Suppression d'un produit du devis.", {
-    id: productId,
-    reference: item.reference,
-    nom: item.name,
-  });
+// Helper: remove item wrapper
+function removeFromQuote(productId) {
   state.quote.delete(productId);
+  logDebug('Produit retiré du devis', { id: productId });
+  saveState();
   renderQuote();
 }
 
-function updateDiscountRate(rate) {
-  const safeRate = clampPercentage(rate);
-  state.discountRate = safeRate;
-  syncDiscountInputs();
-  renderProducts();
-  renderQuote();
-  renderClientIdentity();
-}
-
-function syncDiscountInputs() {
-  if (elements.headerDiscount) {
-    const formatted = `${quantityFormatter.format(state.discountRate)} %`;
-    elements.headerDiscount.textContent = formatted;
-  }
-  if (elements.discount) {
-    elements.discount.value = quantityFormatter.format(state.discountRate);
-  }
-}
+// Helper functions restored
 
 function calculateDiscountedValue(amount) {
   const rate = state.discountRate / 100;
@@ -1326,6 +1422,72 @@ function getProductSubtotal(item) {
 
 function getEcotaxTotal(item) {
   return getUnitEcotax(item) * getItemQuantity(item);
+}
+
+// Helper to get discounted price for calculation
+// Helper to get discounted price for calculation
+function getDiscountedPrice(price) {
+  if (state.discountRate > 0) {
+    return calculateDiscountedValue(price);
+  }
+  return price;
+}
+
+function saveState() {
+  try {
+    const quoteArray = Array.from(state.quote.entries());
+    const saveData = {
+      quote: quoteArray,
+      discountRate: state.discountRate,
+      generalComment: state.generalComment
+    };
+    localStorage.setItem('deviseurState', JSON.stringify(saveData));
+    // logDebug('État sauvegardé');
+  } catch (e) {
+    console.error("Erreur sauvegarde état", e);
+  }
+}
+
+function loadState() {
+  const saved = localStorage.getItem('deviseurState');
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      if (Array.isArray(data.quote)) {
+        state.quote = new Map(data.quote);
+        logDebug('Panier restauré depuis le stockage local', { items: state.quote.size });
+      }
+      if (typeof data.discountRate === 'number') {
+        state.discountRate = data.discountRate;
+      }
+      if (data.generalComment) {
+        state.generalComment = data.generalComment;
+      }
+      // UI updates will happen in renderQuote/initialise sequence
+    } catch (e) {
+      console.error("Echec chargement état", e);
+    }
+  }
+}
+
+
+function updateDiscountRate(rate) {
+  const safeRate = clampPercentage(rate);
+  state.discountRate = safeRate;
+  syncDiscountInputs();
+  renderProducts();
+  renderQuote();
+  renderClientIdentity();
+}
+
+function syncDiscountInputs() {
+  if (elements.headerDiscount) {
+    const formatted = `${quantityFormatter.format(state.discountRate)}`;
+    elements.headerDiscount.textContent = formatted;
+  }
+  if (elements.discount) {
+    elements.discount.value = quantityFormatter.format(state.discountRate);
+  }
 }
 
 function handleGeneralCommentChange(event) {
@@ -1793,41 +1955,9 @@ function formatDateForFilename(date) {
   return `${year}${month}${day}`;
 }
 
-function updateSummary() {
-  const items = Array.from(state.quote.values());
-  const productsSubtotal = items.reduce((total, item) => total + getProductSubtotal(item), 0);
-  const ecotaxTotal = items.reduce((total, item) => total + getEcotaxTotal(item), 0);
-  const discountAmount = productsSubtotal * (state.discountRate / 100);
-  const net = productsSubtotal - discountAmount + ecotaxTotal;
-  const vat = net * state.vatRate;
-  const total = net + vat;
-  if (elements.summaryProducts) {
-    elements.summaryProducts.textContent = currencyFormatter.format(productsSubtotal);
-  }
-  if (elements.summaryDiscount) {
-    elements.summaryDiscount.textContent = `-${currencyFormatter.format(discountAmount)}`;
-  }
-  if (elements.summaryEcotax) {
-    elements.summaryEcotax.textContent = currencyFormatter.format(ecotaxTotal);
-  }
-  if (elements.summaryNet) {
-    elements.summaryNet.textContent = currencyFormatter.format(net);
-  }
-  if (elements.summaryVat) {
-    elements.summaryVat.textContent = currencyFormatter.format(vat);
-  }
-  if (elements.summaryTotal) {
-    elements.summaryTotal.textContent = currencyFormatter.format(total);
-  }
-  updateSendOrderButtonState();
-}
 
-function updateSendOrderButtonState() {
-  if (elements.sendOrderWebhook) {
-    elements.sendOrderWebhook.disabled = state.quote.size === 0;
-    elements.sendOrderWebhook.setAttribute('aria-disabled', String(state.quote.size === 0));
-  }
-}
+
+
 
 async function handleSendOrderWebhook() {
   if (state.quote.size === 0) {
@@ -1962,6 +2092,11 @@ function openSaveCartModal() {
   if (elements.saveCartInput) {
     elements.saveCartInput.value = state.saveName || '';
   }
+
+  // Use 'hidden' attribute for compatibility with new CSS
+  elements.saveCartModal.hidden = false;
+  elements.saveCartModal.classList.remove('hidden');
+
   elements.saveCartModal.dataset.open = 'true';
   syncBodyScrollLock();
   window.setTimeout(() => {
@@ -1973,9 +2108,14 @@ function openSaveCartModal() {
 }
 
 function closeSaveCartModal() {
-  if (!elements.saveCartModal || elements.saveCartModal.dataset.open !== 'true') {
+  if (!elements.saveCartModal) {
     return;
   }
+
+  // Use 'hidden' attribute for compatibility with new CSS
+  elements.saveCartModal.hidden = true;
+  elements.saveCartModal.classList.add('hidden');
+
   elements.saveCartModal.dataset.open = 'false';
   syncBodyScrollLock();
   if (state.lastFocusElement && typeof state.lastFocusElement.focus === 'function') {
@@ -2679,12 +2819,16 @@ function buildIdentificationMessage(result) {
 
 function renderClientIdentity() {
   const container = elements.clientIdentity;
-  const form = elements.siretForm;
-  if (!container || !form) return;
+  if (!container) return;
 
   const client = state.identifiedClient;
   const identified = Boolean(client && client.identified);
-  form.hidden = identified;
+
+  // Hide siretForm if it exists (might be used elsewhere or removed)
+  if (elements.siretForm) {
+    elements.siretForm.hidden = identified;
+  }
+
   container.hidden = !identified;
 
   if (!identified) {
@@ -2703,13 +2847,23 @@ function renderClientIdentity() {
   }
 
   // Meta Line
+  // Meta Line
   if (elements.clientIdentityMeta) {
     const metaParts = [];
-    if (client.siret) metaParts.push(`SIRET ${client.siret}`);
+    // User requested to remove SIRET from display to save space
+    // if (client.siret) metaParts.push(`SIRET ${client.siret}`);
     if (client.statusLabel) metaParts.push(client.statusLabel);
-    if (client.clientId) metaParts.push(`Code client ${client.clientId}`);
+    // if (client.clientId) metaParts.push(`Code client ${client.clientId}`); // Maybe keep ID? "Identité sans siret".
+    // Let's keep statusLabel and maybe just that or contact Name is handled elsewhere.
+    // The previous code showed contact name in a separate element (elements.clientIdentityContactName).
+
+    // If strict instructions "sans le siret", I remove SIRET.
+    // I will keep statusLabel (e.g. "Client identifié (Session)") or Code Client if useful, 
+    // but usually just Company Name + Contact Name is enough for "Identity".
+
     elements.clientIdentityMeta.textContent = metaParts.join(' • ');
-    elements.clientIdentityMeta.hidden = false;
+    // If empty, hide it?
+    elements.clientIdentityMeta.hidden = metaParts.length === 0;
   }
 
   // Contact Info
@@ -2730,7 +2884,7 @@ function renderClientIdentity() {
       elements.clientIdentityDiscount.removeAttribute('hidden');
       const discountVal = document.getElementById('header-discount');
       if (discountVal) {
-        discountVal.textContent = `${numberFormatter.format(rate)} %`;
+        discountVal.textContent = `${numberFormatter.format(rate)}`;
       }
     } else {
       elements.clientIdentityDiscount.setAttribute('hidden', '');
@@ -3003,24 +3157,6 @@ function updateOrderButtonState() {
   elements.submitOrder.dataset.ready = disabled ? 'false' : 'true';
 }
 
-function handleSubmitOrderClick(event) {
-  if (event && typeof event.preventDefault === 'function') {
-    event.preventDefault();
-  }
-  if (state.isIdentifyingClient) {
-    toggleFeedback('Identification du client en cours. Merci de patienter.', 'info');
-    return;
-  }
-  if (!isClientRecognised()) {
-    toggleFeedback('Identifiez un client reconnu avant de passer commande.', 'warning');
-    return;
-  }
-  if (!state.quote.size) {
-    toggleFeedback('Ajoutez au moins un article avant de passer commande.', 'warning');
-    return;
-  }
-  openOrderModal();
-}
 
 function getDefaultOrderDetails() {
   const base = {
@@ -3325,7 +3461,6 @@ async function buildQuotePdfDocument() {
   const clientLines = identifiedClient
     ? [
       identifiedClient.companyName || 'Client identifié',
-      identifiedClient.siret ? `SIRET : ${identifiedClient.siret}` : '',
       ...(identifiedClient.addressLines || []),
       identifiedClient.contactName ? `Contact : ${identifiedClient.contactName}` : '',
       identifiedClient.contactEmail ? `Email : ${identifiedClient.contactEmail}` : '',
@@ -3904,6 +4039,10 @@ function openProductModal(product) {
     elements.modalLink.removeAttribute('href');
   }
 
+  // Use 'hidden' attribute for compatibility with new CSS
+  elements.modalBackdrop.hidden = false;
+  elements.modalBackdrop.classList.remove('hidden');
+
   elements.modalBackdrop.dataset.open = 'true';
   syncBodyScrollLock();
   elements.modalClose.focus();
@@ -3911,6 +4050,11 @@ function openProductModal(product) {
 
 function closeProductModal() {
   if (!elements.modalBackdrop) return;
+
+  // Use 'hidden' attribute for compatibility with new CSS
+  elements.modalBackdrop.hidden = true;
+  elements.modalBackdrop.classList.add('hidden');
+
   elements.modalBackdrop.dataset.open = 'false';
   syncBodyScrollLock();
   if (state.lastFocusElement && typeof state.lastFocusElement.focus === 'function') {
@@ -3993,53 +4137,32 @@ function deriveUnits(items) {
 }
 
 function setupCategoryFilter() {
-  if (!elements.categoryFilterButton || !elements.categoryFilterMenu) return;
-  elements.categoryFilterButton.addEventListener('click', (event) => {
-    event.stopPropagation();
-    toggleCategoryMenu();
-  });
-  elements.categoryFilterClose?.addEventListener('click', () => {
-    closeCategoryMenu();
-  });
-  elements.categoryFilterClear?.addEventListener('click', () => {
-    clearCategorySelection();
-  });
-  document.addEventListener('click', handleCategoryMenuOutsideClick);
-  document.addEventListener('keydown', handleCategoryMenuKeydown);
+  // No specific setup needed for the simple select other than population
 }
 
 function populateCategoryFilter() {
-  if (!elements.categoryFilterOptions) return;
-  elements.categoryFilterOptions.innerHTML = '';
-  if (!state.categories.length) {
-    const empty = document.createElement('p');
-    empty.className = 'text-xs text-slate-500';
-    empty.textContent = 'Aucune catégorie détectée dans le catalogue.';
-    elements.categoryFilterOptions.appendChild(empty);
-    updateCategoryFilterLabel();
-    return;
-  }
-  const fragment = document.createDocumentFragment();
-  state.categories.forEach((category) => {
-    const label = document.createElement('label');
-    label.className = 'category-option';
-    label.addEventListener('click', (event) => event.stopPropagation());
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.value = category;
-    checkbox.checked = state.selectedCategories.has(category);
-    checkbox.addEventListener('click', (event) => event.stopPropagation());
-    checkbox.addEventListener('change', (event) => handleCategoryCheckboxChange(event, label));
-    const text = document.createElement('span');
-    text.textContent = category;
-    label.append(checkbox, text);
-    if (checkbox.checked) {
-      label.classList.add('is-active');
-    }
-    fragment.appendChild(label);
+  const select = elements.categoryFilterSelect;
+  if (!select) return;
+
+  // Clear existing options except the first one (All)
+  select.innerHTML = '<option value="">Toutes les catégories</option>';
+
+  if (!state.categories.length) return;
+
+  state.categories.sort().forEach((category) => {
+    const option = document.createElement('option');
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
   });
-  elements.categoryFilterOptions.appendChild(fragment);
-  updateCategoryFilterLabel();
+}
+
+function handleCategorySelect(category) {
+  state.selectedCategories.clear();
+  if (category) {
+    state.selectedCategories.add(category);
+  }
+  applyFilters();
 }
 
 function populateUnitFilter() {
